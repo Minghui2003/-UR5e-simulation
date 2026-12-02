@@ -371,7 +371,7 @@ Solid {
     Pose { translation 0.51 -0.66 -0.12 children [ Shape { appearance GlossyPaint { baseColor 0.05 0.2 0.48 } geometry Box { size 0.16 0.12 0.12 } } ] }
     Pose { translation 0.51 -0.59 -0.12 rotation 1 0 0 1.5708 children [ Shape { appearance MattePaint { baseColor 0.17 0.18 0.2 } geometry Cylinder { radius 0.035 height 0.04 } } ] }
     Pose { translation -1.05 -0.63 0.02 children [ Shape { appearance RoughPolymer { baseColor 0.98 0.75 0.02 } geometry Box { size 0.07 0.07 0.07 } } ] }
-    EmergencyButton { translation -1.05 -0.63 0.055 name "conveyor e-stop" }
+    EmergencyButton { translation -1.05 -0.63 0.0555 rotation 0 1 0 -1.5707963 name "conveyor e-stop" }
     Transform { translation 0.441 -0.26 -0.025 rotation 0 0 1 0 scale 1 1 0.11 children [ Shape { appearance BrushedAluminium { textureTransform TextureTransform { scale 2 2 } } geometry Mesh { url [ "../assets/custom/meshes/tslot40_1m.obj" ] } } ] }
     Pose { translation 0.441 -0.278 0.009 children [ Shape { appearance RoughPolymer { baseColor 1 0.45 0.05 } geometry Box { size 0.018 0.024 0.03 } } ] }
     Pose { translation 0.441 -0.2905 0.013 children [ Shape { appearance PBRAppearance { baseColor 0.03 0.03 0.03 roughness 0.7 metalness 0 } geometry Box { size 0.01 0.002 0.01 } } ] }
@@ -514,7 +514,7 @@ Solid {
     Pose { translation 0 0 -0.74 children [ Shape { appearance MattePaint { baseColor 0.17 0.18 0.2 } geometry Cylinder { radius 0.15 height 0.02 } } ] }
     Pose { translation 0 0 0.37 rotation 1 0 0 -0.55 children [ Transform { translation 0 0 0 rotation 0 0 1 0 scale 1 1 1 children [ Shape { appearance GlossyPaint { baseColor 0.84 0.85 0.83 } geometry Mesh { url [ "../assets/custom/meshes/housing_hmi.obj" ] } } ] } Pose { translation 0 -0.042 0 children [ Shape { appearance PBRAppearance { baseColor 0.03 0.06 0.1 roughness 0.15 metalness 0 emissiveColor 0.15 0.45 0.75 } geometry Box { size 0.34 0.003 0.24 } } ] } ] }
     Pose { translation 0.25 0 0.25 children [ Shape { appearance RoughPolymer { baseColor 0.98 0.75 0.02 } geometry Box { size 0.08 0.08 0.08 } } ] }
-    EmergencyButton { translation 0.25 0 0.29 name "hmi e-stop" }
+    EmergencyButton { translation 0.25 0 0.2905 rotation 0 1 0 -1.5707963 name "hmi e-stop" }
   ]
   name "operator HMI with E-stop"
 }
@@ -523,10 +523,21 @@ Pedestrian {
   rotation 0 0 1 1.5708
   name "operator"
   controller "<none>"
-  shirtColor 0.08 0.2 0.45
-  pantsColor 0.1 0.11 0.13
-  shoesColor 0.04 0.04 0.04
-  skinColor 0.76 0.57 0.45
+  shirtColor 0.95 0.42 0.66
+  pantsColor 0.12 0.13 0.2
+  shoesColor 0.9 0.9 0.92
+  skinColor 0.82 0.62 0.5
+  bodySlot [
+    Pose { translation 0.0 0 0.465 children [ Shape { appearance DEF HAIR PBRAppearance { baseColor 0.16 0.09 0.05 roughness 0.75 metalness 0 } geometry Sphere { radius 0.105 subdivision 3 } } ] }
+    Transform { translation 0.045 0 0.515 scale 1.22 1.02 0.62 children [ Shape { appearance USE HAIR geometry Sphere { radius 0.092 subdivision 3 } } ] }
+    Transform { translation 0.112 0 0.505 rotation 0 1 0 0.35 scale 0.35 1 0.45 children [ Shape { appearance USE HAIR geometry Sphere { radius 0.085 subdivision 2 } } ] }
+    Pose { translation -0.04 -0.098 0.5 rotation 1 0 0 1.5708 children [ Shape { appearance DEF TIE1 PBRAppearance { baseColor 1 0.35 0.65 roughness 0.5 metalness 0 } geometry Cylinder { radius 0.022 height 0.025 } } ] }
+    Pose { translation -0.06 -0.118 0.4 rotation 1 0 0 0.28 children [ Shape { appearance USE HAIR geometry Capsule { radius 0.026 height 0.15 subdivision 8 } } ] }
+    Pose { translation -0.068 -0.135 0.31 children [ Shape { appearance USE HAIR geometry Sphere { radius 0.02 subdivision 2 } } ] }
+    Pose { translation -0.04 0.098 0.5 rotation 1 0 0 1.5708 children [ Shape { appearance DEF TIE2 PBRAppearance { baseColor 1 0.35 0.65 roughness 0.5 metalness 0 } geometry Cylinder { radius 0.022 height 0.025 } } ] }
+    Pose { translation -0.06 0.118 0.4 rotation 1 0 0 -0.28 children [ Shape { appearance USE HAIR geometry Capsule { radius 0.026 height 0.15 subdivision 8 } } ] }
+    Pose { translation -0.068 0.135 0.31 children [ Shape { appearance USE HAIR geometry Sphere { radius 0.02 subdivision 2 } } ] }
+  ]
 }
 Solid {
   translation -0.45 -1.72 0

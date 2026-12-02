@@ -219,10 +219,19 @@ function S = check_contacts(S)
 % Self-collision of the arm is enabled in the world, so this also catches the arm hitting itself.
 if ~S.contactsOn, return; end
 try
-    n = wb_supervisor_node_get_number_of_contact_points(S.robot, true);
     hits = zeros(0, 3);
-    for i = 0:n - 1
-        p = wb_supervisor_node_get_contact_point(S.robot, i); p = p(:)';
+    try                                             % Webots R2023b+ API
+        cps = wb_supervisor_node_get_contact_points(S.robot, true);
+        if isempty(cps), pts = zeros(0, 3); else, pts = reshape([cps.point], 3, [])'; end
+    catch                                           % older API (deprecated)
+        n = wb_supervisor_node_get_number_of_contact_points(S.robot, true);
+        pts = zeros(n, 3);
+        for i = 0:n - 1
+            p = wb_supervisor_node_get_contact_point(S.robot, i); pts(i + 1, :) = p(:)';
+        end
+    end
+    for i = 1:size(pts, 1)
+        p = pts(i, :);
         if norm(p(1:2) - S.P.robotXYZ(1:2)) > 0.12 || p(3) > S.P.robotXYZ(3) + 0.02
             hits(end+1, :) = p; %#ok<AGROW>
         end

@@ -8,6 +8,8 @@ over the outfeed rollers into the stringer. The station runs in **Webots R2025a*
 and is controlled by **MATLAB** using our own D-H forward and inverse kinematics, so the maths
 in the report is the code that drives the robot.
 
+![Station 3 overview](results/cloud_test/06_overview.png)
+
 ![Station 3 in Webots](results/cloud_test/02_half_layup.png)
 
 ![Finished glass going to the stringer](results/cloud_test/05a_module_on_outfeed.png)

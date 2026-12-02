@@ -60,6 +60,8 @@ def call(fn, a):
         return o(0).getSFVec3f()
     if fn == 'wb_supervisor_field_get_sf_rotation':
         return o(0).getSFRotation()
+    if fn == 'wb_supervisor_node_get_contact_points':
+        return [{'point': list(c.point), 'node_id': c.node_id} for c in o(0).getContactPoints(bool(a[1]))]
     if fn == 'wb_supervisor_node_get_number_of_contact_points':
         return len(o(0).getContactPoints(bool(a[1])))
     if fn == 'wb_supervisor_node_get_contact_point':

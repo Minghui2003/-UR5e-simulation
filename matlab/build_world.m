@@ -146,7 +146,7 @@ cv{end+1} = prof([P.testerFaceX + 0.2 y - 0.09 fz + 0.18], [bx0(2) - 0.08 y - 0.
 cv{end+1} = shapeAt([bx0(2) - 0.14 y - w/2 - 0.1 -0.12], bx([0.16 0.12 0.12]), blueM);     % drive motor
 cv{end+1} = shapeAtR([bx0(2) - 0.14 y - w/2 - 0.03 -0.12], [1 0 0 pi/2], cy(0.035, 0.04), anthr);
 cv{end+1} = shapeAt([P.testerFaceX + 0.25 y - w/2 - 0.07 0.02], bx([0.07 0.07 0.07]), yellowP);
-cv{end+1} = sprintf('EmergencyButton { translation %s name "conveyor e-stop" }', v2s([P.testerFaceX + 0.25 y - w/2 - 0.07 0.055]));
+cv{end+1} = sprintf('EmergencyButton { translation %s rotation 0 1 0 -1.5707963 name "conveyor e-stop" }', v2s([P.testerFaceX + 0.25 y - w/2 - 0.07 0.0555]));   % button axis is its x: turn it up
 sy = y + P.sensorSide;
 cv{end+1} = prof([P.sensorX sy + 0.03 -0.08], [P.sensorX sy + 0.03 0.03], alu);
 cv{end+1} = shapeAt([P.sensorX sy + 0.012 P.sensorZ + 0.008], bx([0.018 0.024 0.03]), orangeP);
@@ -235,10 +235,25 @@ hm = {meshAt('round_post_1m', [0 0 fz + 0.5], steel, [1 1 1]), shapeAt([0 0 fz +
       sprintf('Pose { translation 0 0 %g rotation 1 0 0 -0.55 children [ %s %s ] }', fz + 1.12, ...
           meshAt('housing_hmi', [0 0 0], greyCab), shapeAt([0 -0.042 0], bx([0.34 0.003 0.24]), screen)), ...
       shapeAt([0.25 0 fz + 1.0], bx([0.08 0.08 0.08]), yellowP), ...
-      sprintf('EmergencyButton { translation %s name "hmi e-stop" }', v2s([0.25 0 fz + 1.04]))};
+      sprintf('EmergencyButton { translation %s rotation 0 1 0 -1.5707963 name "hmi e-stop" }', v2s([0.25 0 fz + 1.0405]))};
 L{end+1} = solidStr('operator HMI with E-stop', '', [hmx 0], hm, '');
+% the operator: a woman in a pink shirt with two ponytails (hair added in the person's frame:
+% x forward, head centre about (0.04, 0, 0.44) m)
+hairC = 'PBRAppearance { baseColor 0.16 0.09 0.05 roughness 0.75 metalness 0 }';
+tieC  = 'PBRAppearance { baseColor 1 0.35 0.65 roughness 0.5 metalness 0 }';
+hair = {sprintf('Pose { translation 0.0 0 0.465 children [ Shape { appearance DEF HAIR %s geometry Sphere { radius 0.105 subdivision 3 } } ] }', hairC), ...
+        'Transform { translation 0.045 0 0.515 scale 1.22 1.02 0.62 children [ Shape { appearance USE HAIR geometry Sphere { radius 0.092 subdivision 3 } } ] }', ...
+        'Transform { translation 0.112 0 0.505 rotation 0 1 0 0.35 scale 0.35 1 0.45 children [ Shape { appearance USE HAIR geometry Sphere { radius 0.085 subdivision 2 } } ] }'};
+for sy = [-1 1]
+    hair{end+1} = sprintf('Pose { translation -0.04 %g 0.5 rotation 1 0 0 1.5708 children [ Shape { appearance DEF TIE%d %s geometry Cylinder { radius 0.022 height 0.025 } } ] }', ...
+        sy * 0.098, (sy + 3) / 2, tieC); %#ok<AGROW>
+    hair{end+1} = sprintf('Pose { translation -0.06 %g 0.4 rotation 1 0 0 %g children [ Shape { appearance USE HAIR geometry Capsule { radius 0.026 height 0.15 subdivision 8 } } ] }', ...
+        sy * 0.118, -sy * 0.28); %#ok<AGROW>
+    hair{end+1} = sprintf('Pose { translation -0.068 %g 0.31 children [ Shape { appearance USE HAIR geometry Sphere { radius 0.02 subdivision 2 } } ] }', sy * 0.135); %#ok<AGROW>
+end
 L{end+1} = sprintf(['Pedestrian {\n  translation %g %g %g\n  rotation 0 0 1 1.5708\n  name "operator"\n  controller "<none>"\n' ...
-    '  shirtColor 0.08 0.2 0.45\n  pantsColor 0.1 0.11 0.13\n  shoesColor 0.04 0.04 0.04\n  skinColor 0.76 0.57 0.45\n}'], hmx(1), hmx(2) - 0.36, fz + 1.27);
+    '  shirtColor 0.95 0.42 0.66\n  pantsColor 0.12 0.13 0.2\n  shoesColor 0.9 0.9 0.92\n  skinColor 0.82 0.62 0.5\n' ...
+    '  bodySlot [\n    %s\n  ]\n}'], hmx(1), hmx(2) - 0.36, fz + 1.27, strjoin(hair, [char(10) '    ']));
 L{end+1} = boardStand('shift board', [-0.45 -1.72], fz, 0.62, 0.47, 'kpi_board.png', 1.25, steel);
 L{end+1} = signStand('sign stand left', [zone(1, 1) - 0.12, zone(2, 1) - 0.12], fz, {'warn_cobot.png', 'mandatory_glasses.png'}, steel);
 L{end+1} = signStand('sign stand right', [zone(1, 2) + 0.18, zone(2, 2) - 0.25], fz, {'no_entry.png', 'mandatory_esd.png'}, steel);

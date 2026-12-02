@@ -12,9 +12,19 @@ addpath(ctrlDir);
 try
     run_layup(ctrlDir);
 catch err
-    lay_log(ctrlDir, 'ERROR: %s', lay_err_text(err));
-    try, lay_lamps(ctrlDir, 'fault'); catch, end
+    if strcmp(err.identifier, 'layup:stopped')
+        lay_log(ctrlDir, 'Stopped by Webots (Reset, Reload or Quit) before the layup was finished.');
+    else
+        lay_log(ctrlDir, 'ERROR: %s', lay_err_text(err));
+        try, lay_lamps(ctrlDir, 'fault'); catch, end
+    end
 end
 lay_clean_proto(ctrlDir, 'run finished - ready for Reset/Reload');
 while wb_robot_step(16) ~= -1   % keep the simulation alive after the run; Webots ends it
 end
+% Webots gives a controller 1 s to end after Reset/Reload, then kills only the matlab.exe
+% launcher; the real MATLAB behind it kept the Controller library (libController_thunk_pcwin64.dll
+% in tempdir) open, so the NEXT MATLAB could not rebuild it ("Permission denied"). Release the
+% library and quit at once.
+try, unloadlibrary('libController'); catch, end
+quit(0, 'force');
