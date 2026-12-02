@@ -34,7 +34,8 @@ end
 %% scene nodes
 S.robot = need('UR5E');
 S.pad = find_pad(S.robot);
-for n = 1:12
+N = P.nCells;
+for n = 1:N
     node = need(sprintf('CELL%d', n));
     S.cellT{n} = wb_supervisor_node_get_field(node, 'translation');
     S.cellR{n} = wb_supervisor_node_get_field(node, 'rotation');
@@ -46,9 +47,9 @@ S.view = wb_supervisor_node_get_from_def('VIEW');
 apply_layout(S);                                    % glass and cell outlines from ur5e_params
 
 %% random incoming cells (same seed -> same run)
-u = lcg_rand(P.seed, 24);                           % identical in MATLAB and Octave
-S.twist = (2 * u(1:12) - 1) * P.yawErrDeg * pi/180;
-S.lat = (2 * u(13:24) - 1) * P.latErr;
+u = lcg_rand(P.seed, 2 * N);                        % identical in MATLAB and Octave
+S.twist = (2 * u(1:N) - 1) * P.yawErrDeg * pi/180;
+S.lat = (2 * u(N+1:2*N) - 1) * P.latErr;
 S.C = place_positions(P);
 
 %% state
@@ -90,9 +91,9 @@ S.homed = true;                                     % collision watch counts fro
 S = plc_feed(S, 1);
 S = snap(S, '01_start.png');
 
-%% 12 cells
+%% the cells
 tLastPlace = S.t; tStart = S.t;
-for n = 1:12
+for n = 1:N
     lay_lamps(ctrlDir, 'wait');
     tw0 = S.t;
     while ~(strcmp(S.plc.state, 'READY') && S.plc.cell == n)
@@ -120,7 +121,7 @@ for n = 1:12
                 n, S.C(n, 2), S.C(n, 3), S.twist(n) * 180/pi, cyc, wait, err.pos * 1e3, err.ang * 180/pi, S.padErrMax * 1e3);
             S.padErrMax = 0;
             S = run_seg(S, segs(k));
-            if n == 6, S = snap(S, '02_half_layup.png'); end
+            if n == ceil(N / 2), S = snap(S, '02_half_layup.png'); end
         else
             S = run_seg(S, segs(k));
         end
@@ -132,6 +133,8 @@ write_results(S, total);
 lay_lamps(ctrlDir, 'done');
 S = snap(S, '03_final_layup.png');
 S = snap_top(S, '04_glass_top_view.png');
+S = outfeed(S);                                     % finished glass rolls into the stringer
+S = snap(S, '05_module_to_stringer.png');
 fclose(S.jfid);
 if strcmp(getenv('LAYUP_QUIT_WHEN_DONE'), '1')
     wb_supervisor_simulation_quit(0);
@@ -251,7 +254,7 @@ end
 function S = plc_picked(S, n)
 lay_log(S.dir, 'PLC: PICKED %d received at t = %.2f s', n, S.t);
 beam(S, false);
-if n < 12, S = plc_feed(S, n + 1); else, S.plc.state = 'DONE'; end
+if n < S.P.nCells, S = plc_feed(S, n + 1); else, S.plc.state = 'DONE'; end
 end
 
 function S = plc_step(S)
@@ -362,18 +365,49 @@ if lay_isnull(pad), pad = []; end
 end
 
 function apply_layout(S)
-% Move the glass table and the 12 cell outlines to the positions in ur5e_params (experiment E4).
-g = wb_supervisor_node_get_from_def('GLASS_TABLE');
-if ~lay_isnull(g)
-    wb_supervisor_field_set_sf_vec3f(wb_supervisor_node_get_field(g, 'translation'), [S.P.glassXY S.P.glassTopZ]);
+% Move the layup table, the module glass and the cell outlines to the positions in ur5e_params
+% (experiments E4a/E4b change them).
+for def = {'GLASS_TABLE', 'MODULE'}
+    g = wb_supervisor_node_get_from_def(def{1});
+    if ~lay_isnull(g)
+        wb_supervisor_field_set_sf_vec3f(wb_supervisor_node_get_field(g, 'translation'), [S.P.glassXY S.P.glassTopZ]);
+    end
 end
 C = place_positions(S.P);
 for n = 1:size(C, 1)
     m = wb_supervisor_node_get_from_def(sprintf('MARK%d', n));
-    if ~lay_isnull(m)
-        wb_supervisor_field_set_sf_vec3f(wb_supervisor_node_get_field(m, 'translation'), [C(n, 4:5) 0.0001]);
+    if lay_isnull(m), m = wb_supervisor_node_get_from_def(sprintf('MODULE.MARK%d', n)); end
+    if ~lay_isnull(m)                               % outlines are children of the glass
+        wb_supervisor_field_set_sf_vec3f(wb_supervisor_node_get_field(m, 'translation'), [C(n, 4:5) - S.P.glassXY 0.0001]);
     end
 end
+end
+
+function S = outfeed(S)
+% After the layup the transfer belts move the finished glass (with its cells) over the outfeed
+% rollers into the stringer: an animation of the next process step, done by the supervisor.
+m = wb_supervisor_node_get_from_def('MODULE');
+if lay_isnull(m), return; end
+mf = wb_supervisor_node_get_field(m, 'translation');
+p0 = wb_supervisor_field_get_sf_vec3f(mf); p0 = p0(:)';
+cells = zeros(S.P.nCells, 3);
+for n = 1:S.P.nCells
+    c = wb_supervisor_field_get_sf_vec3f(S.cellT{n}); cells(n, :) = c(:)';
+end
+lay_log(S.dir, 'Transfer: finished glass with %d cells -> outfeed rollers -> stringer', S.P.nCells);
+dist = S.P.outfeedEndX - p0(1); t0 = S.t; shot = false;
+while true
+    S = hold_step(S);
+    tau = (S.t - t0) * S.P.outfeedSpeed / dist;
+    sx = dist * quintic_s(min(tau, 1));             % smooth start and stop
+    wb_supervisor_field_set_sf_vec3f(mf, p0 + [sx 0 0]);
+    for n = 1:S.P.nCells
+        wb_supervisor_field_set_sf_vec3f(S.cellT{n}, cells(n, :) + [sx 0 0]);
+    end
+    if ~shot && sx > 0.55, S = snap(S, '05a_module_on_outfeed.png'); shot = true; end
+    if tau >= 1, break; end
+end
+lay_log(S.dir, 'Transfer done at t = %.2f s (glass now inside the stringer)', S.t);
 end
 
 function S = snap(S, name)
@@ -393,7 +427,7 @@ if lay_isnull(S.view), return; end
 pf = wb_supervisor_node_get_field(S.view, 'position');
 of = wb_supervisor_node_get_field(S.view, 'orientation');
 p0 = wb_supervisor_field_get_sf_vec3f(pf); o0 = wb_supervisor_field_get_sf_rotation(of);
-wb_supervisor_field_set_sf_vec3f(pf, [S.P.glassXY(1) S.P.glassXY(2) 1.05]);
+wb_supervisor_field_set_sf_vec3f(pf, [S.P.glassXY(1) S.P.glassXY(2) 0.85]);
 wb_supervisor_field_set_sf_rotation(of, rotm_to_axang([0 -1 0; 0 0 1; -1 0 0]));   % look down, +y up
 S = snap(S, name);
 wb_supervisor_field_set_sf_vec3f(pf, p0); wb_supervisor_field_set_sf_rotation(of, o0);
@@ -415,7 +449,7 @@ fclose(fid);
 cyc = R(2:end, 8);
 lay_log(S.dir, '------------------------------------------------------------');
 lay_log(S.dir, 'DONE. %d cells laid in %.1f s (%.2f min). Experiment %s.', size(R, 1), total, total / 60, P.experiment);
-lay_log(S.dir, 'Cycle time (cells 2-12): mean %.2f s, min %.2f s, max %.2f s -> %.2f cells/min (target <= %.1f s: %s)', ...
+lay_log(S.dir, ['Cycle time (cells 2-' num2str(size(R, 1)) '): mean %.2f s, min %.2f s, max %.2f s -> %.2f cells/min (target <= %.1f s: %s)'], ...
     mean(cyc), min(cyc), max(cyc), 60 / mean(cyc), P.targetCycle, pass_fail(mean(cyc) <= P.targetCycle));
 lay_log(S.dir, 'Position error: mean %.3f mm, max %.3f mm (target <= %.1f mm: %s)', mean(R(:, 10)), max(R(:, 10)), ...
     P.targetPosMm, pass_fail(max(R(:, 10)) <= P.targetPosMm));

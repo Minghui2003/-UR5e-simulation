@@ -3,7 +3,7 @@ function P = ur5e_params(dhSet, experiment)
 %   P = ur5e_params()                    as-built (Webots) D-H table; experiment from env
 %                                        LAYUP_EXPERIMENT, else the first word of
 %                                        webots/controllers/layup_matlab/experiment.txt,
-%                                        else 'E1_baseline'
+%                                        else 'E2_medium'
 %   P = ur5e_params('nominal')           official Universal Robots D-H table (paper)
 %   P = ur5e_params('webots', 'E2_fast') pick an experiment by name
 %
@@ -20,7 +20,7 @@ if nargin < 2 || isempty(experiment)
         txt = strtrim(fileread(f));
         if ~isempty(txt), experiment = strtok(txt); end
     end
-    if isempty(experiment), experiment = 'E1_baseline'; end   % 3. default
+    if isempty(experiment), experiment = 'E2_medium'; end     % 3. default: medium speed
 end
 
 %% 1. Robot: standard D-H, A_i = Rz(theta) Tz(d) Tx(a) Rx(alpha)
@@ -63,20 +63,24 @@ P.cellL = 0.182; P.cellW = 0.091; P.cellT = 0.002; P.cellMass = 0.006;
 P.padAboveCell  = 0.001;                      % TCP 1 mm above cell centre (= top face)
 
 P.beltY         = -0.45;  P.beltTopZ = 0.0;  P.beltWidth = 0.22;
-P.beltXRange    = [-0.65 0.65];
-P.spawnX        = -0.40;  P.beltSpeed = 0.15;  % m/s
+P.beltXRange    = [-1.45 0.65];               % the belt starts inside the cell tester/sorter
+P.testerFaceX   = -1.30;                      % outlet face of the tester (cells come out here)
+P.spawnX        = -1.40;  P.beltSpeed = 0.35;  % m/s; a new cell appears inside the tester
 P.pickXY        = [0.35 -0.45];               % nominal cell centre at the pick zone
 P.sensorX       = 0.441;  P.sensorSide = 0.16; P.sensorZ = 0.001;  % photo-eye beam along -y
 
-P.glassXY       = [0.45 0.35]; P.glassSize = [0.60 0.42]; P.glassTopZ = 0.0; P.glassT = 0.004;
-P.rows = 2; P.cols = 6; P.gap = 0.002;
+P.glassXY       = [0.45 0.35]; P.glassSize = [0.40 0.44]; P.glassTopZ = 0.0; P.glassT = 0.004;
+P.rows = 2; P.cols = 3; P.gap = 0.002;        % 6 cells: a 2 x 3 mini module
+P.nCells = P.rows * P.cols;
+% after the layup the finished glass rolls over the outfeed rollers into the stringer (animation)
+P.outfeedSpeed  = 0.25; P.outfeedEndX = 2.45;
 P.placeYawDeg   = 90;                         % every cell turned to 90 deg on the glass
 
 P.approach = 0.100; P.lift = 0.150; P.hover = 0.100;   % straight-line moves near cells
 
 %% 3. Motion and incoming-part variation
-P.vJointMax  = 1.5;   % rad/s, peak joint speed of quintic joint moves
-P.vLinear    = 0.10;  % m/s, peak speed of straight vertical moves (gentle set-down)
+P.vJointMax  = 2.5;   % rad/s, peak joint speed of quintic joint moves (medium speed)
+P.vLinear    = 0.20;  % m/s, peak speed of straight vertical moves (gentle set-down)
 P.gripDwell  = 0.30;  % s, vacuum build-up / release time
 P.settleTol  = 0.002; % rad, joints must be this close before vacuum on/off
 P.yawErrDeg  = 10;    % incoming twist range +-
@@ -86,11 +90,11 @@ P.seed       = 1;
 %% 4. Targets (manual 4.5)
 P.targetCycle = 8.0; P.targetPosMm = 0.5; P.targetAngDeg = 0.5;
 
-%% 5. Experiments (manual 9.1). Change ONE thing at a time.
+%% 5. Experiments (manual 9.1). Change ONE thing at a time from the medium-speed default.
 P.experiment = experiment;
 switch experiment
-    case 'E1_baseline'
-    case 'E2_medium',  P.vJointMax = 2.5; P.vLinear = 0.20;
+    case 'E1_baseline', P.vJointMax = 1.5; P.vLinear = 0.10;  % manual's slow reference speeds
+    case 'E2_medium'                               % DEFAULT: medium speed (base values above)
     case 'E2_fast',    P.vJointMax = 3.0; P.vLinear = 0.25;
     case 'E3_twist0',  P.yawErrDeg = 0;
     case 'E3_twist20', P.yawErrDeg = 20;

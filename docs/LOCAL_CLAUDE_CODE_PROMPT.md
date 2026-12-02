@@ -20,8 +20,8 @@ Goal: get the simulation running reliably on this Windows laptop, then collect r
 2. Open webots/worlds/solar_cell_layup.wbt in Webots R2025a and press Run. Webots starts MATLAB
    by itself (do not start the controller by hand).
 3. After the run, read webots/controllers/layup_matlab/results/results.txt (the Webots console is
-   hard to read; the controller writes every line and any error there). Expected for E1_baseline:
-   12 cells, mean cycle about 13.1 s, position error well under 0.5 mm, "Calibration at HOME ...
+   hard to read; the controller writes every line and any error there). Expected for the default
+   E2_medium: 6 cells, mean cycle about 7.5 s, position error well under 0.5 mm, "Calibration at HOME ...
    PASS", "Collisions ... 0 sample(s) ... PASS". Compare with results/cloud_test/SUMMARY.md
    (same seed, so the twists are identical).
 4. If something fails, fix it, re-run, and repeat until it is reliable. Then run every experiment
@@ -30,7 +30,9 @@ Goal: get the simulation running reliably on this Windows laptop, then collect r
 
 Things already learned (follow them):
 - MATLAB needs the free "MATLAB Support for MinGW-w64 C/C++/Fortran Compiler" add-on, otherwise
-  Webots shows "loadlibrary: Supported compiler not detected". Check with: mex -setup C
+  Webots shows "loadlibrary: Supported compiler not detected". It is per MATLAB VERSION: this PC
+  has R2026a and R2026b; Webots starts the one in Tools > Preferences > General > MATLAB command
+  (console line "Starting controller: ...\R20xxx\bin\matlab.exe"). Check: tools/check_webots_matlab.m
 - Only one Webots at a time ("port 1234 is already in use" means another is open).
 - Every PROTO/mesh/texture is in webots/assets and the world refers to them by relative path:
   no internet needed. This install has no local PROTO files, so webots:// URLs would fail;

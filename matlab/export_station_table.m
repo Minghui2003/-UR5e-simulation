@@ -1,6 +1,6 @@
 %EXPORT_STATION_TABLE  Writes docs/station_table.md from ur5e_params.m, so the report (paper)
 %   and the simulation always share one set of numbers. Run after changing ur5e_params.m.
-P = ur5e_params('webots', 'E1_baseline'); Pn = ur5e_params('nominal', 'E1_baseline');
+P = ur5e_params('webots', 'E2_medium'); Pn = ur5e_params('nominal', 'E2_medium');
 C = place_positions(P);
 f = fullfile(fileparts(mfilename('fullpath')), '..', 'docs', 'station_table.md');
 fid = fopen(f, 'w');
@@ -32,10 +32,10 @@ w('## Cell targets on the glass\n\n| Cell | Row | x | y | yaw |\n|---|---|---|--
 for n = 1:size(C, 1)
     w('| %d | %d | %.4f | %.4f | %g |\n', C(n, 1), C(n, 2), C(n, 4), C(n, 5), P.placeYawDeg);
 end
-w('\n## Motion (experiment E1 baseline)\n\n| Item | Value |\n|---|---|\n');
+w('\n## Motion (default: experiment E2_medium)\n\n| Item | Value |\n|---|---|\n');
 w('| Joint moves | quintic, peak %.2f rad/s |\n| Linear moves | quintic along a vertical line, peak %.2f m/s |\n| Vacuum dwell | %.2f s |\n', P.vJointMax, P.vLinear, P.gripDwell);
 w('\n## Targets (manual 4.5)\n\n| Metric | Target |\n|---|---|\n| Cycle time | <= %.1f s per cell after tuning |\n| Position error | <= %.1f mm |\n| Orientation error | <= %.1f deg |\n', P.targetCycle, P.targetPosMm, P.targetAngDeg);
 w('\n## Experiments\n\n| Name | Change |\n|---|---|\n');
-w('| E1_baseline | none |\n| E2_medium | 2.5 rad/s, 0.20 m/s |\n| E2_fast | 3.0 rad/s, 0.25 m/s |\n| E3_twist0/20/30 | incoming twist +-0/20/30 deg |\n| E4a_gap3 | gap 3 mm |\n| E4b_glassX50 | glass moved 50 mm in +x |\n');
+w('| E1_baseline | slow reference 1.5 rad/s, 0.10 m/s |\n| E2_medium | default: 2.5 rad/s, 0.20 m/s |\n| E2_fast | 3.0 rad/s, 0.25 m/s |\n| E3_twist0/20/30 | incoming twist +-0/20/30 deg |\n| E4a_gap3 | gap 3 mm |\n| E4b_glassX50 | glass moved 50 mm in +x |\n');
 fclose(fid);
 fprintf('Wrote %s\n', f);

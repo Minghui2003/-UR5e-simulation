@@ -9,6 +9,6 @@ for E in ${EXPERIMENTS:-E1_baseline E2_medium E2_fast E3_twist0 E3_twist20 E3_tw
   "$HERE/run_bridge_test.sh" "$OUT/$E" "$E" || echo "FAILED $E"
   grep -E "DONE|Cycle time|Position error|Orientation error|FK vs|Joint angles|Collisions|ERROR|WARNING" "$OUT/$E/results/results.txt"
 done
-echo "=== E1_baseline rendered $(date +%T)"
-"$HERE/run_bridge_test.sh" "$OUT/E1_baseline_rendered" E1_baseline render || echo "FAILED render"
+echo "=== E2_medium rendered $(date +%T)"
+"$HERE/run_bridge_test.sh" "$OUT/E2_medium_rendered" E2_medium render || echo "FAILED render"
 echo "=== ALL DONE $(date +%T)"

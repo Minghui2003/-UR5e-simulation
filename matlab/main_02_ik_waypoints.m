@@ -1,4 +1,4 @@
-%MAIN_02_IK_WAYPOINTS  Inverse kinematics for every waypoint of all 12 cells.
+%MAIN_02_IK_WAYPOINTS  Inverse kinematics for every waypoint of all cells.
 %   Prints manual Table 5.5 (cell 1) and the place joints of all cells, checks FK(IK) and that
 %   the cup-down IK equals one of the 8 general solutions, reports the elbow range for twists
 %   of -30..30 deg, and writes out/waypoints_joint_deg_<set>.csv for both D-H tables.
@@ -35,7 +35,7 @@ for set = {'nominal', 'webots'}
     end
     fclose(fid);
     if strcmp(set{1}, 'nominal')
-        fprintf('\nPlace pose joints for all 12 cells (nominal table):\n');
+        fprintf('\nPlace pose joints for all cells (nominal table):\n');
         q = P.qHome;
         for n = 1:size(C, 1)
             W = layup_waypoints(n, P.pickXY, 0, P);

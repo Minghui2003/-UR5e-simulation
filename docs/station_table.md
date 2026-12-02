@@ -31,37 +31,31 @@ Nominal = official UR values (report, hand calculations). As built = the Webots 
 |---|---|
 | Floor | z = -0.75 |
 | Cell | half-cut, 182 x 91 mm, modelled 2 mm thick, 6 g |
-| Conveyor | belt top z = 0.000, centre line y = -0.450, width 0.22, x -0.65 .. 0.65, flows +x at 0.15 m/s |
-| Cell spawn | x = -0.40 |
+| Conveyor | belt top z = 0.000, centre line y = -0.450, width 0.22, x -1.45 .. 0.65, flows +x at 0.35 m/s |
+| Cell spawn | x = -1.40 |
 | Pick zone | cell centre (0.350, -0.450), TCP z = 0.002, twist +-10 deg, sideways +-5 mm |
 | Photo-eye | beam at x = 0.441, 0.16 m beside the belt, 1 mm high, along -y |
-| Module glass | centre (0.450, 0.350), 600 x 420 mm, top z = 0.000 |
-| Layup grid | 2 rows x 6 cells, gap 2 mm, pitch 93 mm (x) x 184 mm (y), cell yaw 90 deg |
+| Module glass | centre (0.450, 0.350), 400 x 440 mm, top z = 0.000 |
+| Layup grid | 2 rows x 3 cells, gap 2 mm, pitch 93 mm (x) x 184 mm (y), cell yaw 90 deg |
 | Approach / lift / hover | 100 / 150 / 100 mm |
 
 ## Cell targets on the glass
 
 | Cell | Row | x | y | yaw |
 |---|---|---|---|---|
-| 1 | 1 | 0.2175 | 0.4420 | 90 |
-| 2 | 1 | 0.3105 | 0.4420 | 90 |
-| 3 | 1 | 0.4035 | 0.4420 | 90 |
-| 4 | 1 | 0.4965 | 0.4420 | 90 |
-| 5 | 1 | 0.5895 | 0.4420 | 90 |
-| 6 | 1 | 0.6825 | 0.4420 | 90 |
-| 7 | 2 | 0.2175 | 0.2580 | 90 |
-| 8 | 2 | 0.3105 | 0.2580 | 90 |
-| 9 | 2 | 0.4035 | 0.2580 | 90 |
-| 10 | 2 | 0.4965 | 0.2580 | 90 |
-| 11 | 2 | 0.5895 | 0.2580 | 90 |
-| 12 | 2 | 0.6825 | 0.2580 | 90 |
+| 1 | 1 | 0.3570 | 0.4420 | 90 |
+| 2 | 1 | 0.4500 | 0.4420 | 90 |
+| 3 | 1 | 0.5430 | 0.4420 | 90 |
+| 4 | 2 | 0.3570 | 0.2580 | 90 |
+| 5 | 2 | 0.4500 | 0.2580 | 90 |
+| 6 | 2 | 0.5430 | 0.2580 | 90 |
 
-## Motion (experiment E1 baseline)
+## Motion (default: experiment E2_medium)
 
 | Item | Value |
 |---|---|
-| Joint moves | quintic, peak 1.50 rad/s |
-| Linear moves | quintic along a vertical line, peak 0.10 m/s |
+| Joint moves | quintic, peak 2.50 rad/s |
+| Linear moves | quintic along a vertical line, peak 0.20 m/s |
 | Vacuum dwell | 0.30 s |
 
 ## Targets (manual 4.5)
@@ -76,8 +70,8 @@ Nominal = official UR values (report, hand calculations). As built = the Webots 
 
 | Name | Change |
 |---|---|
-| E1_baseline | none |
-| E2_medium | 2.5 rad/s, 0.20 m/s |
+| E1_baseline | slow reference 1.5 rad/s, 0.10 m/s |
+| E2_medium | default: 2.5 rad/s, 0.20 m/s |
 | E2_fast | 3.0 rad/s, 0.25 m/s |
 | E3_twist0/20/30 | incoming twist +-0/20/30 deg |
 | E4a_gap3 | gap 3 mm |
