@@ -18,6 +18,20 @@ if nargin < 1 || isempty(webotsHome)
 end
 fprintf('\n=== Webots <-> MATLAB link check ===\n');
 fprintf('1. MATLAB %s (%s), Webots folder: %s\n', version('-release'), computer('arch'), webotsHome);
+% Several MATLAB versions? Webots starts ONE of them (Webots: Tools > Preferences > General >
+% "MATLAB command", or the newest it finds). The compiler add-on is per version, so this check
+% must run in that same version.
+if ispc
+    rel = dir(fullfile(getenv('ProgramFiles'), 'MATLAB', 'R20*'));
+    names = {rel([rel.isdir]).name};
+    if numel(names) > 1
+        fprintf(['   WARNING: %d MATLAB versions are installed: %s.\n' ...
+                 '   This check runs in R%s. Webots uses the "MATLAB command" in Webots > Tools > Preferences >\n' ...
+                 '   General (if empty: usually the newest, %s). The compiler add-on must be installed in THAT\n' ...
+                 '   version, or set the MATLAB command to this one: %s\n'], numel(names), strjoin(names, ', '), ...
+                 version('-release'), names{end}, fullfile(matlabroot, 'bin', 'matlab.exe'));
+    end
+end
 launcher = fullfile(webotsHome, 'lib', 'controller', 'matlab', 'launcher.m');
 if ~exist(launcher, 'file')
     fprintf('   FAIL: %s not found. Pass the Webots folder: check_webots_matlab(''D:\\path\\to\\Webots'')\n', launcher);

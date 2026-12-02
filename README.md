@@ -52,6 +52,11 @@ tests/webots_bridge/        test-only bridge used in the cloud (Octave + Linux W
    search "MinGW", install "MATLAB Support for MinGW-w64 C/C++/Fortran Compiler". Check with
    `mex -setup C` (it must name MinGW64). Without it Webots shows
    `Error using loadlibrary: Supported compiler not detected` and the robot does not move.
+   **Several MATLAB versions on one PC?** Webots starts the one named in Webots, Tools,
+   Preferences, General, "MATLAB command" (if empty, usually the newest). The add-on is per
+   version: install it in that version, or set "MATLAB command" to the version that has it,
+   e.g. `C:\Program Files\MATLAB\R2026a\bin\matlab.exe`. The Webots console line
+   `Starting controller: "...\R20xxx\bin\matlab.exe"` shows which one it uses.
    **Then test the link:** in MATLAB, `cd tools; check_webots_matlab`. It selects MinGW if it is
    installed but not selected, clears stale files and runs Webots' own launcher test; it must end
    with `PASS`.
@@ -222,7 +227,7 @@ with PowerShell `Set-Content -Encoding utf8`: that adds a BOM, which breaks `.wb
 
 | Problem | Fix |
 |---|---|
-| `Error using loadlibrary: Supported compiler not detected` | Install the MinGW-w64 add-on in MATLAB (section 1), restart MATLAB, run `cd tools; check_webots_matlab` until it says PASS, then reload the world. |
+| `Error using loadlibrary: Supported compiler not detected` | The MATLAB that **Webots** starts (see `Starting controller: "...\R20xxx\..."` in the console) has no compiler. Install the MinGW-w64 add-on in that version, or point Webots (Tools, Preferences, General, MATLAB command) to the version that has it. Then `cd tools; check_webots_matlab` in that version. |
 | `Port 1234 is already in use` | Another Webots is running. Close all Webots windows (PowerShell: `Stop-Process -Name webots-bin, webotsw`), open one. |
 | `Waiting ... webots_matlab_lock` | A previous MATLAB start was interrupted; it is deleted after 5 s automatically. |
 | A model or texture "Unable to find resource" | `webots/assets` is incomplete: pull the repository again, or run `python tools/vendor_webots_assets.py` (needs internet once). |
