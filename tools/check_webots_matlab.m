@@ -70,7 +70,20 @@ here = pwd;
 addpath(fullfile(webotsHome, 'lib', 'controller', 'matlab'));
 if ispc
     setenv('MINGWROOT', fullfile(webotsHome, 'msys64', 'mingw64'));
-    addpath(fullfile(webotsHome, 'msys64', 'mingw64', 'bin'));
+    bin = fullfile(webotsHome, 'msys64', 'mingw64', 'bin');
+    addpath(bin);
+    % Controller.dll needs the other DLLs in this folder; Windows finds them through PATH
+    % (Webots adds it to PATH when it starts MATLAB, so do the same here)
+    if isempty(strfind(lower(getenv('PATH')), lower(bin))) %#ok<STREMP>
+        setenv('PATH', [bin pathsep getenv('PATH')]);
+    end
+    dllFound = exist(fullfile(bin, 'Controller.dll'), 'file') == 2 || ...
+               exist(fullfile(webotsHome, 'lib', 'controller', 'Controller.dll'), 'file') == 2;
+    fprintf('   Controller.dll present: %s\n', mat2str(dllFound));
+    if exist(fullfile(webotsHome, 'lib', 'controller', 'Controller.dll'), 'file') == 2
+        addpath(fullfile(webotsHome, 'lib', 'controller'));
+        setenv('PATH', [fullfile(webotsHome, 'lib', 'controller') pathsep getenv('PATH')]);
+    end
     libname = 'Controller';
 else
     addpath(fullfile(webotsHome, 'lib', 'controller'));
@@ -95,8 +108,8 @@ catch e
 end
 try, unloadlibrary('libController'); catch, end
 cd(here);
-for f = [dir(fullfile(tempdir, [proto '*'])); dir(fullfile(tempdir, '*linkcheck*'))]'
-    try, delete(fullfile(tempdir, f.name)); catch, end     % let the real run build its own copy
+for f = dir(fullfile(tempdir, '*linkcheck*'))'            % let the real run build its own copy
+    if exist(fullfile(tempdir, f.name), 'file'), try, delete(fullfile(tempdir, f.name)); catch, end, end
 end
 if ok
     fprintf(['   Controller library built and loaded, wb_robot_step found -> OK\n\n' ...
