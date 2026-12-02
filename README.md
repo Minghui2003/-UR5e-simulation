@@ -64,7 +64,7 @@ tests/webots_bridge/        test-only bridge used in the cloud (Octave + Linux W
    version: install it in that version, or set "MATLAB command" to the version that has it,
    e.g. `C:\Program Files\MATLAB\R2026a\bin\matlab.exe`. The Webots console line
    `Starting controller: "...\R20xxx\bin\matlab.exe"` shows which one it uses.
-   **Then test the link:** in MATLAB, `cd tools; check_webots_matlab`. It selects MinGW if it is
+   **Optional link test** (a real Webots run is the definitive test): in MATLAB, `cd tools; check_webots_matlab`. It selects MinGW if it is
    installed but not selected, clears stale files and runs Webots' own launcher test; it must end
    with `PASS`.
 2. **Webots R2025a** from cyberbotics.com. Webots finds MATLAB on its own when a controller is a
@@ -253,7 +253,7 @@ with PowerShell `Set-Content -Encoding utf8`: that adds a BOM, which breaks `.wb
 |---|---|
 | `Error using loadlibrary: Supported compiler not detected` | The MATLAB that **Webots** starts (see `Starting controller: "...\R20xxx\..."` in the console) has no compiler. Install the MinGW-w64 add-on in that version, or point Webots (Tools, Preferences, General, MATLAB command) to the version that has it. Then `cd tools; check_webots_matlab` in that version. |
 | `Port 1234 is already in use` | Another Webots is running. Close all Webots windows (PowerShell: `Stop-Process -Name webots-bin, webotsw`), open one. |
-| Works once, then after **Reset/Reload**: `Could not find file protofile_matlab_....h` | Webots' launcher bug when its cached prototype file exists. The controller deletes that file at the start and right after the layup and logs `Prototype cache cleanup ...` in results.txt. If it still happens (e.g. the run was stopped early): close Webots, run `Remove-Item "$env:TEMP\protofile_matlab_*"` in PowerShell, open the world again. |
+| Works once, then after **Reset/Reload**: `Could not find file protofile_matlab_....h` | Webots' launcher bug when its cached prototype file exists. The controller deletes that file at the start and right after the layup and logs `Prototype cache cleanup ...` in results.txt. If it still happens (e.g. the run was stopped early): close Webots, then in **MATLAB** `delete(fullfile(tempdir, 'protofile_matlab_*'))` (or in **PowerShell** `Remove-Item "$env:TEMP\protofile_matlab_*"`), open the world again. |
 | `Waiting ... webots_matlab_lock` | A previous MATLAB start was interrupted; it is deleted after 5 s automatically. |
 | A model or texture "Unable to find resource" | `webots/assets` is incomplete: pull the repository again, or run `python tools/vendor_webots_assets.py` (needs internet once). |
 | MATLAB does not start / "Could not find file protofile_..." | The controller deletes the cached `protofile_matlab_*` in `tempdir` at every start. If Webots was reinstalled, re-apply the `str2func(protofile)` patch to Webots' `lib/controller/matlab/launcher.m`. |

@@ -37,7 +37,7 @@ end
 txt = sprintf('Prototype cache cleanup (%s): %d file(s) deleted, %d left', when, removed, left);
 if ~isempty(msgs), txt = [txt ' - ' strjoin(unique(msgs), '; ')]; end
 if left > 0
-    txt = [txt '. To replay: close Webots, then in PowerShell: Remove-Item "$env:TEMP\protofile_matlab_*"'];
+    txt = [txt '. To replay: close Webots, then in MATLAB: delete(fullfile(tempdir, ''protofile_matlab_*''))'];
 end
 try, lay_log(ctrlDir, '%s', txt); catch, fprintf('%s\n', txt); end
 end
