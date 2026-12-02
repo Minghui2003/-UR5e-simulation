@@ -6,14 +6,15 @@
 ctrlDir = fileparts(mfilename('fullpath'));
 addpath(fullfile(ctrlDir, '..', '..', '..', 'matlab'));   % shared kinematics + ur5e_params
 addpath(ctrlDir);
-% With MATLAB R2026b + Webots R2025a a cached prototype file in tempdir can fail to load on
-% the next run ("Could not find file protofile_..."). Deleting it makes Webots rebuild it.
-try, delete(fullfile(tempdir, 'protofile_matlab_*')); catch, end
+% Webots' launcher fails on a RE-run if its cached prototype file still exists ("Could not find
+% file protofile_....h"), so lay_clean_proto deletes it at the start (inside run_layup) and right
+% after the layup. Reset/Reload then always finds no cached file and builds a fresh one.
 try
     run_layup(ctrlDir);
 catch err
     lay_log(ctrlDir, 'ERROR: %s', lay_err_text(err));
     try, lay_lamps(ctrlDir, 'fault'); catch, end
 end
+lay_clean_proto(ctrlDir, 'run finished - ready for Reset/Reload');
 while wb_robot_step(16) ~= -1   % keep the simulation alive after the run; Webots ends it
 end

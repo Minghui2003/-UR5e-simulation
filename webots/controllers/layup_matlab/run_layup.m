@@ -15,6 +15,7 @@ P = ur5e_params('webots');
 S.P = P; S.dir = ctrlDir; S.res = fullfile(ctrlDir, 'results');
 if ~exist(S.res, 'dir'), mkdir(S.res); end
 lay_log(ctrlDir, 'new');
+lay_clean_proto(ctrlDir, 'start');                  % the next Reset/Reload must rebuild it
 lay_log(ctrlDir, 'Experiment %s | D-H table %s | v_joint %.2f rad/s | v_linear %.2f m/s | twist +-%g deg | gap %.1f mm | glass (%.3f, %.3f)', ...
     P.experiment, P.dhSet, P.vJointMax, P.vLinear, P.yawErrDeg, P.gap * 1e3, P.glassXY);
 S.dtMs = wb_robot_get_basic_time_step(); S.dt = S.dtMs / 1000;

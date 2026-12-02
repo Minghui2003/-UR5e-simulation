@@ -9,7 +9,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
-EXP="${2:-E1_baseline}"
+EXP="${2:-E2_medium}"
 RENDER="${3:-}"
 WORK="$(mktemp -d)"
 # the test world must sit next to the real one: it loads ../assets/... by relative path
