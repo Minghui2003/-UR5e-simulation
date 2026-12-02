@@ -9,7 +9,8 @@ function ok = check_webots_matlab(webotsHome)
 %   Without it Webots shows: "Error using loadlibrary: Supported compiler not detected".
 %
 %   Steps: 1. MATLAB version  2. C compiler (selects MinGW automatically if it is installed)
-%          3. remove stale files in tempdir  4. Webots' own launcher test ("Test successful").
+%          3. remove stale files in tempdir  4. build + load the Controller library exactly like
+%          Webots' launcher.m does in a real run.
 ok = false;
 if nargin < 1 || isempty(webotsHome)
     webotsHome = getenv('WEBOTS_HOME');
@@ -61,27 +62,47 @@ for k = 1:numel(stale)
 end
 fprintf('3. Removed %d stale file(s) from %s\n', numel(stale), tempdir);
 
-% --- 4. Webots' own launcher test (test mode: builds and loads the library) ------------------
-fprintf('4. Running Webots'' launcher test (30-60 s the first time)...\n');
+% --- 4. what Webots' launcher.m does in a real run: build + load the Controller library ------
+% (Webots' own "test mode" cannot be used on Windows: it asks cmd.exe for the version with a
+% forward-slash path, gets "'msys64' is not recognized...", and puts that text in a file name.)
+fprintf('4. Building and loading the Webots Controller library like launcher.m (30-60 s)...\n');
 here = pwd;
-oldHome = getenv('WEBOTS_HOME'); oldName = getenv('WEBOTS_CONTROLLER_NAME');
-setenv('WEBOTS_HOME', webotsHome); setenv('WEBOTS_CONTROLLER_NAME', '');
-log = '';
-try
-    assignin('base', 'WB_LAUNCHER_FILE__', launcher);        % run it like Webots does: base workspace
-    log = evalc('evalin(''base'', ''run(WB_LAUNCHER_FILE__)'')');
-    evalin('base', 'clear WB_LAUNCHER_FILE__');
-    ok = contains(log, 'Test successful');
-catch e
-    log = [log newline 'ERROR: ' e.message];
+addpath(fullfile(webotsHome, 'lib', 'controller', 'matlab'));
+if ispc
+    setenv('MINGWROOT', fullfile(webotsHome, 'msys64', 'mingw64'));
+    addpath(fullfile(webotsHome, 'msys64', 'mingw64', 'bin'));
+    libname = 'Controller';
+else
+    addpath(fullfile(webotsHome, 'lib', 'controller'));
+    libname = 'libController';
 end
-cd(here); setenv('WEBOTS_HOME', oldHome); setenv('WEBOTS_CONTROLLER_NAME', oldName);
+proto = 'protofile_matlab_linkcheck';
+hdr = {'accelerometer', 'altimeter', 'brake', 'camera', 'compass', 'connector', 'console', 'device', ...
+       'display', 'distance_sensor', 'emitter', 'gps', 'gyro', 'inertial_unit', 'joystick', 'keyboard', ...
+       'led', 'lidar', 'light_sensor', 'motor', 'mouse', 'pen', 'position_sensor', 'radar', ...
+       'range_finder', 'receiver', 'robot', 'skin', 'speaker', 'supervisor', 'touch_sensor', 'vacuum_gripper'};
+args = {};
+for k = 1:numel(hdr), args = [args, {'addheader', [hdr{k} '.h']}]; end %#ok<AGROW>
+args = [args, {'addheader', ['utils' filesep 'motion.h'], 'addheader', ['utils' filesep 'system.h']}];
+msg = '';
+try
+    if libisloaded('libController'), unloadlibrary('libController'); end
+    cd(tempdir);
+    msg = evalc('loadlibrary(libname, ''allincludes.h'', ''mfilename'', proto, ''alias'', ''libController'', args{:})');
+    ok = libisloaded('libController') && any(strcmp(libfunctions('libController'), 'wb_robot_step'));
+catch e
+    msg = e.message;
+end
 try, unloadlibrary('libController'); catch, end
-fprintf('%s\n', strtrim(log));
+cd(here);
+for f = [dir(fullfile(tempdir, [proto '*'])); dir(fullfile(tempdir, '*linkcheck*'))]'
+    try, delete(fullfile(tempdir, f.name)); catch, end     % let the real run build its own copy
+end
 if ok
-    fprintf(['\nPASS: MATLAB can talk to Webots. Now: close every Webots window, open\n' ...
+    fprintf(['   Controller library built and loaded, wb_robot_step found -> OK\n\n' ...
+             'PASS: MATLAB can talk to Webots. Now: close every Webots window, open\n' ...
              'webots/worlds/solar_cell_layup.wbt, press Run.\n']);
 else
-    fprintf('\nFAIL: copy everything above and send it.\n');
+    fprintf('   loadlibrary failed: %s\n\nFAIL: copy everything above and send it.\n', strtrim(msg));
 end
 end
