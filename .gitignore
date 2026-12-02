@@ -9,3 +9,4 @@ matlab/out/
 webots/worlds/.*.jpg
 # per-run log with every joint sample (large); results.txt/results.csv/screenshots are kept
 webots/controllers/layup_matlab/results/joint_log.csv
+webots/worlds/_bridge_test_*

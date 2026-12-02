@@ -9,21 +9,27 @@ cells use the same generator (`lcg_rand`, seed 1) as MATLAB, so a MATLAB run on 
 gets the same twists. Rerun on your laptop for the numbers you report.
 
 Each experiment folder holds that run's `results.txt` and `results.csv`. The screenshots are
-from a rendered E1_baseline run (shadows off: the container has software OpenGL only).
+from a rendered E1_baseline run (shadows off: the container has software OpenGL only; on a PC
+with a graphics card Webots draws shadows). The world is the realistic version: factory hall
+360 degree background, textured materials, factory props, all loaded from webots/assets.
 
-| Experiment | Cells | Mean cycle, cells 2-12 (s) | Cells/min | Last placement at (s) | Max position error (mm) | Max angle error (deg) | Twist range (deg) | Max FK vs measured pad, moving (mm) | Max joint diff Webots vs MATLAB at place (deg) |
-|---|---|---|---|---|---|---|---|---|---|
-| E1_baseline | 12 | 13.07 | 4.59 | 163.8 | 0.003 | 0.000 | -6.8..9.9 | 1.06 | 0.099 |
-| E2_medium | 12 | 7.55 | 7.94 | 97.2 | 0.008 | 0.000 | -6.8..9.9 | 2.74 | 0.114 |
-| E2_fast | 12 | 7.18 | 8.36 | 91.8 | 0.012 | 0.000 | -6.8..9.9 | 3.75 | 0.111 |
-| E3_twist0 | 12 | 13.05 | 4.60 | 163.7 | 0.003 | 0.000 | -0.0..-0.0 | 1.06 | 0.099 |
-| E3_twist20 | 12 | 13.08 | 4.59 | 163.9 | 0.003 | 0.000 | -13.7..19.8 | 1.06 | 0.099 |
-| E3_twist30 | 12 | 13.09 | 4.58 | 163.9 | 0.003 | 0.000 | -20.5..29.8 | 1.06 | 0.099 |
-| E4a_gap3 | 12 | 13.07 | 4.59 | 163.9 | 0.003 | 0.000 | -6.8..9.9 | 1.07 | 0.100 |
-| E4b_glassX50 | 12 | 12.98 | 4.62 | 162.8 | 0.003 | 0.000 | -6.8..9.9 | 1.18 | 0.100 |
+| Experiment | Cells | Collisions | Mean cycle, cells 2-12 (s) | Cells/min | Last placement at (s) | Max position error (mm) | Max angle error (deg) | Twist range (deg) | Max FK vs measured pad, moving (mm) | Max joint diff Webots vs MATLAB at place (deg) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E1_baseline | 12 | 0 | 13.07 | 4.59 | 163.8 | 0.003 | 0.000 | -6.8..9.9 | 1.06 | 0.099 |
+| E2_medium | 12 | 0 | 7.55 | 7.94 | 97.1 | 0.008 | 0.000 | -6.8..9.9 | 2.74 | 0.114 |
+| E2_fast | 12 | 0 | 7.18 | 8.36 | 91.7 | 0.012 | 0.000 | -6.8..9.9 | 3.75 | 0.111 |
+| E3_twist0 | 12 | 0 | 13.05 | 4.60 | 163.7 | 0.003 | 0.000 | -0.0..-0.0 | 1.06 | 0.099 |
+| E3_twist20 | 12 | 0 | 13.08 | 4.59 | 163.9 | 0.003 | 0.000 | -13.7..19.8 | 1.06 | 0.099 |
+| E3_twist30 | 12 | 0 | 13.09 | 4.58 | 163.9 | 0.003 | 0.000 | -20.5..29.8 | 1.06 | 0.099 |
+| E4a_gap3 | 12 | 0 | 13.07 | 4.59 | 163.9 | 0.003 | 0.000 | -6.8..9.9 | 1.07 | 0.100 |
+| E4b_glassX50 | 12 | 0 | 12.98 | 4.62 | 162.7 | 0.003 | 0.000 | -6.8..9.9 | 1.18 | 0.100 |
 
 ## What the numbers say
 
+- **No collisions.** Self-collision of the arm is on and the controller checks contact points on
+  the robot every 4 steps: 0 contacts in every experiment, including the start-up. (Testing
+  found that the stretched start pose used to touch the tester machine and made the arm twitch;
+  the machine was moved out of reach.)
 - **Kinematics verified end to end.** Calibration at HOME: FK and the measured pad agree to
   0.003 mm with base yaw 0 (the robot node is turned 180 deg), and are about 1 m apart with
   the wrong yaw. At the place pose the measured joint angles match MATLAB's plan to within

@@ -2,7 +2,8 @@
 %   From the repository root:  cd tests; run_all_checks
 %   1. kinematics: main_01, check_kinematics, main_02, main_03 must all PASS
 %   2. the committed world file equals what build_world.m generates from ur5e_params.m
-%      (paper and simulation share one table) and is plain ASCII without a BOM
+%      (paper and simulation share one table), is plain ASCII without a BOM, and opens offline
+%      (every PROTO, mesh and texture it needs is in webots/assets)
 %   3. the controller's motion plan reaches every cell for every experiment
 here = fileparts(mfilename('fullpath'));
 root = fullfile(here, '..');
@@ -28,6 +29,10 @@ fid = fopen(wbt, 'r'); bytes = fread(fid, Inf, 'uint8')'; fclose(fid);
 clean = ~isequal(bytes(1:min(3, end)), [239 187 191]) && all(bytes < 128);
 fprintf('%-26s %s\n', 'world ASCII, no BOM', pass_fail(clean));
 fails = fails + ~same + ~clean;
+% offline: no web links, and every file the world and the copied PROTOs refer to exists
+[ok, msg] = check_offline_assets(root);
+fprintf('%-26s %s %s\n', 'world opens offline', pass_fail(ok), msg);
+fails = fails + ~ok;
 % every experiment: plan all 12 cells with worst-case twists and offsets
 ok = true;
 for e = ur5e_params().experimentList

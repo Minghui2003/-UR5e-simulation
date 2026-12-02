@@ -54,7 +54,7 @@ S.C = place_positions(P);
 %% state
 S.t = 0; S.held = 0; S.rel = eye(4); S.qCmd = zeros(1, 6); S.q = zeros(1, 6);
 S.plc = struct('state', 'IDLE', 'cell', 0, 'tReady', 0, 'beam', false);
-S.padErrMax = 0; S.logStep = 0;
+S.padErrMax = 0; S.logStep = 0; S.contactsOn = true; S.nCollisions = 0; S.nStartContacts = 0; S.homed = false; S.lastCollisionLog = -inf;
 S.jfid = fopen(fullfile(S.res, 'joint_log.csv'), 'w');
 fprintf(S.jfid, 't,cell,q1c,q2c,q3c,q4c,q5c,q6c,q1,q2,q3,q4,q5,q6,fk_x,fk_y,fk_z,pad_x,pad_y,pad_z,fk_vs_meas_mm\n');
 S.rows = zeros(0, 26);
@@ -84,6 +84,7 @@ else
     lay_log(ctrlDir, 'Calibration: PAD_TCP node not reachable, using base yaw %g deg from ur5e_params', P.baseYaw * 180/pi);
 end
 S.padErrMax = 0;
+S.homed = true;                                     % collision watch counts from here on
 
 %% start the feeder
 S = plc_feed(S, 1);
@@ -197,6 +198,7 @@ if ~isempty(S.pad)
 else
     p = [NaN; NaN; NaN]; e = NaN;
 end
+if mod(S.logStep, 4) == 0, S = check_contacts(S); end
 if S.held > 0                                       % vacuum on: the cell follows the real pad
     set_cell(S, S.held, tcp_meas(S) * S.rel);
 end
@@ -204,6 +206,36 @@ S.logStep = S.logStep + 1;
 if mod(S.logStep, 5) == 0
     fprintf(S.jfid, '%.3f,%d,%s,%s,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.4f\n', S.t, S.plc.cell, ...
         sprintf('%.5f,', S.qCmd), sprintf('%.5f,', S.q), Tt(1:3, 4), p, e * 1e3);
+end
+end
+
+function S = check_contacts(S)
+% Collision watch: contact points on the robot or any of its parts, except where its base
+% stands on the pedestal (within 0.12 m of the base axis and 2 cm of the pedestal top).
+% Self-collision of the arm is enabled in the world, so this also catches the arm hitting itself.
+if ~S.contactsOn, return; end
+try
+    n = wb_supervisor_node_get_number_of_contact_points(S.robot, true);
+    hits = zeros(0, 3);
+    for i = 0:n - 1
+        p = wb_supervisor_node_get_contact_point(S.robot, i); p = p(:)';
+        if norm(p(1:2) - S.P.robotXYZ(1:2)) > 0.12 || p(3) > S.P.robotXYZ(3) + 0.02
+            hits(end+1, :) = p; %#ok<AGROW>
+        end
+    end
+catch e
+    S.contactsOn = false;
+    lay_log(S.dir, 'Collision watch unavailable (%s); continuing without it', e.message);
+    return
+end
+if ~isempty(hits)
+    S.nCollisions = S.nCollisions + 1;
+    if ~S.homed, S.nStartContacts = S.nStartContacts + 1; end
+    if S.t - S.lastCollisionLog > 1
+        lay_log(S.dir, 'COLLISION at t = %.2f s: %d contact point(s), first at (%.3f, %.3f, %.3f) m', ...
+            S.t, size(hits, 1), hits(1, :));
+        S.lastCollisionLog = S.t;
+    end
 end
 end
 
@@ -391,5 +423,11 @@ lay_log(S.dir, 'Orientation error: mean %.3f deg, max %.3f deg (target <= %.1f d
     P.targetAngDeg, pass_fail(max(R(:, 13)) <= P.targetAngDeg));
 lay_log(S.dir, 'FK vs measured pad position (whole run): max %.3f mm', max(R(:, 14)));
 lay_log(S.dir, 'Joint angles at place, Webots vs MATLAB plan: max difference %.3f deg', max(max(abs(R(:, 15:20) - R(:, 21:26)))));
+if S.contactsOn
+    lay_log(S.dir, 'Collisions of the robot (itself or anything else), whole run: %d sample(s) with contact (%d of them at start-up, before HOME) -> %s', ...
+        S.nCollisions, S.nStartContacts, pass_fail(S.nCollisions == 0));
+else
+    lay_log(S.dir, 'Collisions of the robot: NOT CHECKED (contact API unavailable)');
+end
 lay_log(S.dir, 'Results: %s', f);
 end

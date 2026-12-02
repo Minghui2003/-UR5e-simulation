@@ -6,7 +6,8 @@ d = fullfile(ctrlDir, 'results');
 if ~exist(d, 'dir'), mkdir(d); end
 f = fullfile(d, 'results.txt');
 if strcmp(fmt, 'new')
-    fid = fopen(f, 'w'); fprintf(fid, 'UR5e solar cell layup - results log (%s)\n', datestr(now)); fclose(fid);
+    c = clock;                                      % works in every MATLAB and Octave version
+    fid = fopen(f, 'w'); fprintf(fid, 'UR5e solar cell layup - results log (%04d-%02d-%02d %02d:%02d)\n', c(1:5)); fclose(fid);
     return
 end
 msg = sprintf(fmt, varargin{:});

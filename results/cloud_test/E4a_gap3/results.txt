@@ -1,67 +1,67 @@
-UR5e solar cell layup - results log (02-Dec-2026 02:40:06)
+UR5e solar cell layup - results log (2026-12-02 06:41)
 Experiment E4a_gap3 | D-H table webots | v_joint 1.50 rad/s | v_linear 0.10 m/s | twist +-10 deg | gap 3.0 mm | glass (0.450, 0.350)
-Calibration at HOME: pad error with D-H base yaw 0 = 0.003 mm, yaw 180 = 1019.912 mm -> using 0 deg (PASS, limit 2 mm)
-Screenshot: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp/E4a_gap3/results/01_start.png
-PLC: cell 1 detected at the pick zone (t = 7.34 s) -> READY 1
-Vacuum ON  cell 1 at t = 12.59 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 1 received at t = 12.90 s
-PLC: cell 2 detected at the pick zone (t = 17.89 s) -> READY 2
-Vacuum OFF cell 1 at t = 20.10 s
+Calibration at HOME: pad error with D-H base yaw 0 = 0.003 mm, yaw 180 = 1019.916 mm -> using 0 deg (PASS, limit 2 mm)
+Screenshot: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp3/E4a_gap3/results/01_start.png
+PLC: cell 1 detected at the pick zone (t = 7.33 s) -> READY 1
+Vacuum ON  cell 1 at t = 12.58 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 1 received at t = 12.88 s
+PLC: cell 2 detected at the pick zone (t = 17.87 s) -> READY 2
+Vacuum OFF cell 1 at t = 20.08 s
 cell  1 -> row 1 col 1 | twist  -2.4 deg | cycle  17.70 s (waited 4.94) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 0.773 mm
-Vacuum ON  cell 2 at t = 26.67 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 2 received at t = 26.98 s
-PLC: cell 3 detected at the pick zone (t = 31.97 s) -> READY 3
-Vacuum OFF cell 2 at t = 34.02 s
+Vacuum ON  cell 2 at t = 26.66 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 2 received at t = 26.96 s
+PLC: cell 3 detected at the pick zone (t = 31.95 s) -> READY 3
+Vacuum OFF cell 2 at t = 34.00 s
 cell  2 -> row 1 col 2 | twist  +1.8 deg | cycle  13.92 s (waited 0.00) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 0.775 mm
-Vacuum ON  cell 3 at t = 40.43 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 3 received at t = 40.74 s
-PLC: cell 4 detected at the pick zone (t = 45.70 s) -> READY 4
-Vacuum OFF cell 3 at t = 47.65 s
+Vacuum ON  cell 3 at t = 40.42 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 3 received at t = 40.72 s
+PLC: cell 4 detected at the pick zone (t = 45.68 s) -> READY 4
+Vacuum OFF cell 3 at t = 47.63 s
 cell  3 -> row 1 col 3 | twist  +1.6 deg | cycle  13.63 s (waited 0.00) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 0.796 mm
-Vacuum ON  cell 4 at t = 53.94 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 4 received at t = 54.24 s
-PLC: cell 5 detected at the pick zone (t = 59.23 s) -> READY 5
-Vacuum OFF cell 4 at t = 61.06 s
+Vacuum ON  cell 4 at t = 53.92 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 4 received at t = 54.22 s
+PLC: cell 5 detected at the pick zone (t = 59.22 s) -> READY 5
+Vacuum OFF cell 4 at t = 61.04 s
 cell  4 -> row 1 col 4 | twist  +9.2 deg | cycle  13.41 s (waited 0.00) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 0.840 mm
-Vacuum ON  cell 5 at t = 67.23 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 5 received at t = 67.54 s
-PLC: cell 6 detected at the pick zone (t = 72.53 s) -> READY 6
-Vacuum OFF cell 5 at t = 74.26 s
+Vacuum ON  cell 5 at t = 67.22 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 5 received at t = 67.52 s
+PLC: cell 6 detected at the pick zone (t = 72.51 s) -> READY 6
+Vacuum OFF cell 5 at t = 74.24 s
 cell  5 -> row 1 col 5 | twist  +4.8 deg | cycle  13.20 s (waited 0.00) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 0.925 mm
-Vacuum ON  cell 6 at t = 80.35 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 6 received at t = 80.66 s
-PLC: cell 7 detected at the pick zone (t = 85.63 s) -> READY 7
-Vacuum OFF cell 6 at t = 87.31 s
+Vacuum ON  cell 6 at t = 80.34 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 6 received at t = 80.64 s
+PLC: cell 7 detected at the pick zone (t = 85.62 s) -> READY 7
+Vacuum OFF cell 6 at t = 87.30 s
 cell  6 -> row 1 col 6 | twist  +2.0 deg | cycle  13.06 s (waited 0.00) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 1.070 mm
-Screenshot: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp/E4a_gap3/results/02_half_layup.png
-Vacuum ON  cell 7 at t = 93.41 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 7 received at t = 93.71 s
-PLC: cell 8 detected at the pick zone (t = 98.69 s) -> READY 8
-Vacuum OFF cell 7 at t = 100.46 s
+Screenshot: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp3/E4a_gap3/results/02_half_layup.png
+Vacuum ON  cell 7 at t = 93.39 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 7 received at t = 93.70 s
+PLC: cell 8 detected at the pick zone (t = 98.67 s) -> READY 8
+Vacuum OFF cell 7 at t = 100.45 s
 cell  7 -> row 2 col 1 | twist  +8.8 deg | cycle  13.15 s (waited 0.00) | pos err 0.003 mm | ang err 0.000 deg | FK vs measured pad 1.020 mm
-Vacuum ON  cell 8 at t = 106.58 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 8 received at t = 106.88 s
-PLC: cell 9 detected at the pick zone (t = 111.84 s) -> READY 9
-Vacuum OFF cell 8 at t = 113.47 s
+Vacuum ON  cell 8 at t = 106.56 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 8 received at t = 106.86 s
+PLC: cell 9 detected at the pick zone (t = 111.82 s) -> READY 9
+Vacuum OFF cell 8 at t = 113.46 s
 cell  8 -> row 2 col 2 | twist  -6.8 deg | cycle  13.01 s (waited 0.00) | pos err 0.002 mm | ang err 0.000 deg | FK vs measured pad 0.866 mm
-Vacuum ON  cell 9 at t = 119.44 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 9 received at t = 119.74 s
-PLC: cell 10 detected at the pick zone (t = 124.75 s) -> READY 10
-Vacuum OFF cell 9 at t = 126.26 s
+Vacuum ON  cell 9 at t = 119.42 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 9 received at t = 119.73 s
+PLC: cell 10 detected at the pick zone (t = 124.74 s) -> READY 10
+Vacuum OFF cell 9 at t = 126.24 s
 cell  9 -> row 2 col 3 | twist  +9.9 deg | cycle  12.78 s (waited 0.00) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 0.815 mm
-Vacuum ON  cell 10 at t = 132.13 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 10 received at t = 132.43 s
-PLC: cell 11 detected at the pick zone (t = 137.42 s) -> READY 11
-Vacuum OFF cell 10 at t = 138.86 s
+Vacuum ON  cell 10 at t = 132.11 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 10 received at t = 132.42 s
+PLC: cell 11 detected at the pick zone (t = 137.41 s) -> READY 11
+Vacuum OFF cell 10 at t = 138.85 s
 cell 10 -> row 2 col 4 | twist  -0.1 deg | cycle  12.61 s (waited 0.00) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 0.778 mm
-Vacuum ON  cell 11 at t = 144.69 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 11 received at t = 144.99 s
-PLC: cell 12 detected at the pick zone (t = 149.98 s) -> READY 12
-Vacuum OFF cell 11 at t = 151.39 s
+Vacuum ON  cell 11 at t = 144.67 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 11 received at t = 144.98 s
+PLC: cell 12 detected at the pick zone (t = 149.97 s) -> READY 12
+Vacuum OFF cell 11 at t = 151.38 s
 cell 11 -> row 2 col 5 | twist  -1.8 deg | cycle  12.53 s (waited 0.00) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 0.809 mm
-Vacuum ON  cell 12 at t = 157.18 s (pad-to-cell-centre offset 0.003 mm)
-PLC: PICKED 12 received at t = 157.49 s
-Vacuum OFF cell 12 at t = 163.87 s
+Vacuum ON  cell 12 at t = 157.17 s (pad-to-cell-centre offset 0.003 mm)
+PLC: PICKED 12 received at t = 157.47 s
+Vacuum OFF cell 12 at t = 163.86 s
 cell 12 -> row 2 col 6 | twist  -4.7 deg | cycle  12.48 s (waited 0.00) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 0.916 mm
 ------------------------------------------------------------
 DONE. 12 cells laid in 167.4 s (2.79 min). Experiment E4a_gap3.
@@ -70,6 +70,7 @@ Position error: mean 0.001 mm, max 0.003 mm (target <= 0.5 mm: PASS)
 Orientation error: mean 0.000 deg, max 0.000 deg (target <= 0.5 deg: PASS)
 FK vs measured pad position (whole run): max 1.070 mm
 Joint angles at place, Webots vs MATLAB plan: max difference 0.100 deg
-Results: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp/E4a_gap3/results/results.csv
-Screenshot: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp/E4a_gap3/results/03_final_layup.png
-Screenshot: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp/E4a_gap3/results/04_glass_top_view.png
+Collisions of the robot (itself or anything else), whole run: 0 sample(s) with contact (0 of them at start-up, before HOME) -> PASS
+Results: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp3/E4a_gap3/results/results.csv
+Screenshot: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp3/E4a_gap3/results/03_final_layup.png
+Screenshot: /tmp/claude-0/-home-user/66809c57-8d1d-5e62-ba0b-21e094ecabfe/scratchpad/exp3/E4a_gap3/results/04_glass_top_view.png

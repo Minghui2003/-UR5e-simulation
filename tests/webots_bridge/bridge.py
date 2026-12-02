@@ -60,6 +60,10 @@ def call(fn, a):
         return o(0).getSFVec3f()
     if fn == 'wb_supervisor_field_get_sf_rotation':
         return o(0).getSFRotation()
+    if fn == 'wb_supervisor_node_get_number_of_contact_points':
+        return len(o(0).getContactPoints(bool(a[1])))
+    if fn == 'wb_supervisor_node_get_contact_point':
+        return list(o(0).getContactPoints(True)[int(a[1])].point)
     if fn == 'wb_supervisor_export_image':
         return robot.exportImage(a[0], int(a[1]))
     if fn == 'wb_supervisor_simulation_quit':
