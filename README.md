@@ -52,6 +52,9 @@ tests/webots_bridge/        test-only bridge used in the cloud (Octave + Linux W
    search "MinGW", install "MATLAB Support for MinGW-w64 C/C++/Fortran Compiler". Check with
    `mex -setup C` (it must name MinGW64). Without it Webots shows
    `Error using loadlibrary: Supported compiler not detected` and the robot does not move.
+   **Then test the link:** in MATLAB, `cd tools; check_webots_matlab`. It selects MinGW if it is
+   installed but not selected, clears stale files and runs Webots' own launcher test; it must end
+   with `PASS`.
 2. **Webots R2025a** from cyberbotics.com. Webots finds MATLAB on its own when a controller is a
    `.m` file. (If it does not: Webots, Tools, Preferences, General, "MATLAB command" = the full path
    of `matlab.exe`.)
@@ -219,7 +222,7 @@ with PowerShell `Set-Content -Encoding utf8`: that adds a BOM, which breaks `.wb
 
 | Problem | Fix |
 |---|---|
-| `Error using loadlibrary: Supported compiler not detected` | Install the MinGW-w64 add-on in MATLAB (section 1), check with `mex -setup C`, reload the world. |
+| `Error using loadlibrary: Supported compiler not detected` | Install the MinGW-w64 add-on in MATLAB (section 1), restart MATLAB, run `cd tools; check_webots_matlab` until it says PASS, then reload the world. |
 | `Port 1234 is already in use` | Another Webots is running. Close all Webots windows (PowerShell: `Stop-Process -Name webots-bin, webotsw`), open one. |
 | `Waiting ... webots_matlab_lock` | A previous MATLAB start was interrupted; it is deleted after 5 s automatically. |
 | A model or texture "Unable to find resource" | `webots/assets` is incomplete: pull the repository again, or run `python tools/vendor_webots_assets.py` (needs internet once). |
