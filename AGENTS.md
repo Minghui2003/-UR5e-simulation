@@ -14,6 +14,9 @@ Explain simply. Work in metres and degrees. Show intermediate values to 4 decima
 4. Calculations: `calculations/1_pre_simulation/` (before Webots) and
    `calculations/2_post_simulation/<experiment>/` (results + analysis.md), summary in `summary.md`.
    Save new work in `calculations/`, not elsewhere.
+5. Summaries: `calculations/SUMMARY_team_step_by_step.md` (full hand working, for group members) and
+   `calculations/SUMMARY_report_results_discussion.md` (short report text). Skills that update them:
+   `.agents/skills/team-summary/` and `.agents/skills/report-summary/`.
 
 ## Do NOT read (large, generated or irrelevant)
 - `webots/assets/**` (PROTO models, meshes, textures)
