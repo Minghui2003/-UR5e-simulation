@@ -8,11 +8,11 @@ over the outfeed rollers into the stringer. The station runs in **Webots R2025a*
 and is controlled by **MATLAB** using our own D-H forward and inverse kinematics, so the maths
 in the report is the code that drives the robot.
 
-![Station 3 overview](results/cloud_test/06_overview.png)
+![Station 3 overview](docs/images/06_overview.png)
 
-![Station 3 in Webots](results/cloud_test/02_half_layup.png)
+![Station 3 in Webots](docs/images/02_half_layup.png)
 
-![Finished glass going to the stringer](results/cloud_test/05a_module_on_outfeed.png)
+![Finished glass going to the stringer](docs/images/05a_module_on_outfeed.png)
 
 ## What is in this repository
 
@@ -43,7 +43,7 @@ webots/
   controllers/layup_matlab/results/          written by each run (results.txt, .csv, screenshots)
 docs/station_table.md       station table for the report (generated)
 docs/LOCAL_CLAUDE_CODE_PROMPT.md   prompt for Claude Code on your laptop
-results/cloud_test/         results of the automated test runs (see "Results" below)
+calculations/               pre-simulation calculations + post-simulation results per experiment
 tools/vendor_webots_assets.py   re-creates webots/assets/projects (only for new Webots models)
 tools/make_cad_and_signs.py     makes our CAD meshes (T-slot profile, housings) and sign images
                                 into webots/assets/custom (replace any OBJ by a Fusion 360 export)
@@ -110,7 +110,7 @@ Figures and CSV files go to `matlab/out/`.
 
 Put one name on the first line of `webots/controllers/layup_matlab/experiment.txt`, save,
 **reload the world**, press Run. Copy the `results` folder after each run (for example to
-`results/E2_fast/`) because the next run overwrites it.
+`calculations/2_post_simulation/E2_fast/`) because the next run overwrites it.
 
 | Name | What changes |
 |---|---|
@@ -221,22 +221,20 @@ belt height.
 
 ## 6. Results
 
-Automated test runs, made in the cloud with the same controller code (in GNU Octave through a
-test bridge) and a real Webots R2025a on Linux, are in `results/cloud_test/`.
-See `results/cloud_test/SUMMARY.md`. Run it on your laptop with MATLAB to get your own numbers.
+All results are in `calculations/2_post_simulation/` (one folder per experiment with results.csv, results.txt,
+screenshots and `analysis.md`) and summarised in `calculations/2_post_simulation/summary.md`. The calculations made
+before the simulation (D-H, FK, IK, waypoints, predicted cycle time) are in `calculations/1_pre_simulation/`.
 
-| Experiment | Cells | Collisions | Mean cycle, cells 2-6 (s) | Cells/min | Last placement at (s) | Max position error (mm) | Max angle error (deg) | Twist range (deg) | Max FK vs measured pad, moving (mm) | Max joint diff Webots vs MATLAB at place (deg) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| E1_baseline | 6 | 0 | 13.03 | 4.61 | 85.0 | 0.001 | 0.000 | -2.4..9.2 | 0.87 | 0.078 |
-| E2_medium | 6 | 0 | 7.52 | 7.98 | 51.5 | 0.005 | 0.000 | -2.4..9.2 | 2.25 | 0.114 |
-| E2_fast | 6 | 0 | 7.18 | 8.36 | 48.5 | 0.007 | 0.000 | -2.4..9.2 | 3.09 | 0.110 |
-| E3_twist0 | 6 | 0 | 7.52 | 7.98 | 51.5 | 0.005 | 0.000 | -0.0..-0.0 | 2.25 | 0.114 |
-| E3_twist20 | 6 | 0 | 7.52 | 7.98 | 51.4 | 0.005 | 0.000 | -4.9..18.4 | 2.25 | 0.114 |
-| E3_twist30 | 6 | 0 | 7.51 | 7.99 | 51.4 | 0.008 | 0.000 | -7.3..27.6 | 2.25 | 0.114 |
-| E4a_gap3 | 6 | 0 | 7.52 | 7.98 | 51.5 | 0.005 | 0.000 | -2.4..9.2 | 2.25 | 0.114 |
-| E4b_glassX50 | 6 | 0 | 7.49 | 8.01 | 51.3 | 0.004 | 0.000 | -2.4..9.2 | 2.38 | 0.113 |
+Laptop runs (MATLAB + Webots R2025a, seed 1):
 
-Main points: medium speed (default) gives about 7.5 s per cell and meets the 8 s target; no collision in any run; every run placed 6/6 cells within about 0.01 mm and 0.0 deg; Webots joint angles match the MATLAB plan within about 0.1 deg; at E2_fast the conveyor, not the robot, limits the rate.
+| Experiment | Speeds | Predicted cycle (s) | Measured cycle, cells 2-6 (s) | Cells/min | Max position error (mm) | Max angle error (deg) | Collisions |
+|---|---|---|---|---|---|---|---|
+| E1_baseline | 1.5 rad/s, 0.10 m/s | 12.94 | 13.03 | 4.61 | 0.001 | 0.000 | 0 |
+| E2_medium (default) | 2.5 rad/s, 0.20 m/s | 7.37 | 7.52 | 7.98 | 0.005 | 0.000 | 0 |
+| E2_fast | 3.0 rad/s, 0.25 m/s | 7.00 | 7.18 | 8.36 | 0.007 | 0.000 | 0 |
+| E3_twist30 | 2.5 rad/s, 0.20 m/s, twist up to +-30 deg | 7.37 | 7.51 | 7.99 | 0.008 | 0.000 | 0 |
+
+Video of E3_twist30: `calculations/2_post_simulation/E3_twist30/E3_twist30_layup.mp4`.
 
 ## 7. Changing a number
 
