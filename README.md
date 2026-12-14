@@ -92,6 +92,10 @@ Figures and CSV files go to `matlab/out/`.
 
 ## 3. Run the simulation
 
+**One click:** double-click `run_simulation.bat` in the project folder. It updates the project,
+clears MATLAB's cached Webots files (they break Reset), checks that no other Webots is open, opens
+the world and starts it running. Or do it by hand:
+
 1. Close any other Webots window first (two Webots at once give "port 1234 is already in use").
    Webots: **File, Open World**, choose `webots/worlds/solar_cell_layup.wbt`. Every model and
    texture is in `webots/assets`, so nothing is downloaded and no internet is needed.
