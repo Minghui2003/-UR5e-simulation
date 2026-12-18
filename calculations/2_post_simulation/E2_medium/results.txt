@@ -1,0 +1,52 @@
+UR5e solar cell layup - results log (2026-12-03 21:09)
+Prototype cache cleanup (start): 1 file(s) deleted, 0 left
+Experiment E2_medium | D-H table webots | v_joint 2.50 rad/s | v_linear 0.20 m/s | twist +-10 deg | gap 2.0 mm | glass (0.450, 0.350)
+Calibration at HOME: pad error with D-H base yaw 0 = 0.003 mm, yaw 180 = 1019.910 mm -> using 0 deg (PASS, limit 2 mm)
+Screenshot: C:\Users\pc\Documents\UR5e\webots\controllers\layup_matlab\results\01_start.png
+PLC: cell 1 detected at the pick zone (t = 6.69 s) -> READY 1
+Vacuum ON  cell 1 at t = 9.76 s (pad-to-cell-centre offset 0.021 mm)
+PLC: PICKED 1 received at t = 10.06 s
+Vacuum OFF cell 1 at t = 13.89 s
+cell  1 -> row 1 col 1 | twist  -2.4 deg | cycle  12.16 s (waited 4.96) | pos err 0.004 mm | ang err 0.000 deg | FK vs measured pad 2.021 mm
+PLC: cell 2 detected at the pick zone (t = 15.07 s) -> READY 2
+Vacuum ON  cell 2 at t = 17.55 s (pad-to-cell-centre offset 0.020 mm)
+PLC: PICKED 2 received at t = 17.86 s
+Vacuum OFF cell 2 at t = 21.60 s
+cell  2 -> row 1 col 2 | twist  +1.8 deg | cycle   7.71 s (waited 0.00) | pos err 0.004 mm | ang err 0.000 deg | FK vs measured pad 2.107 mm
+PLC: cell 3 detected at the pick zone (t = 22.86 s) -> READY 3
+Vacuum ON  cell 3 at t = 25.22 s (pad-to-cell-centre offset 0.021 mm)
+PLC: PICKED 3 received at t = 25.52 s
+Vacuum OFF cell 3 at t = 29.18 s
+cell  3 -> row 1 col 3 | twist  +1.6 deg | cycle   7.58 s (waited 0.02) | pos err 0.002 mm | ang err 0.000 deg | FK vs measured pad 2.250 mm
+Screenshot: C:\Users\pc\Documents\UR5e\webots\controllers\layup_matlab\results\02_half_layup.png
+PLC: cell 4 detected at the pick zone (t = 30.51 s) -> READY 4
+Vacuum ON  cell 4 at t = 32.82 s (pad-to-cell-centre offset 0.021 mm)
+PLC: PICKED 4 received at t = 33.12 s
+Vacuum OFF cell 4 at t = 36.74 s
+cell  4 -> row 2 col 1 | twist  +9.2 deg | cycle   7.55 s (waited 0.03) | pos err 0.001 mm | ang err 0.000 deg | FK vs measured pad 2.162 mm
+PLC: cell 5 detected at the pick zone (t = 38.11 s) -> READY 5
+Vacuum ON  cell 5 at t = 40.27 s (pad-to-cell-centre offset 0.021 mm)
+PLC: PICKED 5 received at t = 40.58 s
+Vacuum OFF cell 5 at t = 44.11 s
+cell  5 -> row 2 col 2 | twist  +4.8 deg | cycle   7.38 s (waited 0.13) | pos err 0.003 mm | ang err 0.000 deg | FK vs measured pad 2.029 mm
+PLC: cell 6 detected at the pick zone (t = 45.58 s) -> READY 6
+Vacuum ON  cell 6 at t = 47.71 s (pad-to-cell-centre offset 0.020 mm)
+PLC: PICKED 6 received at t = 48.02 s
+Vacuum OFF cell 6 at t = 51.50 s
+cell  6 -> row 2 col 3 | twist  +2.0 deg | cycle   7.39 s (waited 0.22) | pos err 0.005 mm | ang err 0.000 deg | FK vs measured pad 1.945 mm
+------------------------------------------------------------
+DONE. 6 cells laid in 53.4 s (0.89 min). Experiment E2_medium.
+Cycle time (cells 2-6): mean 7.52 s, min 7.38 s, max 7.71 s -> 7.98 cells/min (target <= 8.0 s: PASS)
+Position error: mean 0.003 mm, max 0.005 mm (target <= 0.5 mm: PASS)
+Orientation error: mean 0.000 deg, max 0.000 deg (target <= 0.5 deg: PASS)
+FK vs measured pad position (whole run): max 2.250 mm
+Joint angles at place, Webots vs MATLAB plan: max difference 0.114 deg
+Collisions of the robot (itself or anything else), whole run: 0 sample(s) with contact (0 of them at start-up, before HOME) -> PASS
+Results: C:\Users\pc\Documents\UR5e\webots\controllers\layup_matlab\results\results.csv
+Screenshot: C:\Users\pc\Documents\UR5e\webots\controllers\layup_matlab\results\03_final_layup.png
+Screenshot: C:\Users\pc\Documents\UR5e\webots\controllers\layup_matlab\results\04_glass_top_view.png
+Transfer: finished glass with 6 cells -> outfeed rollers -> stringer
+Screenshot: C:\Users\pc\Documents\UR5e\webots\controllers\layup_matlab\results\05a_module_on_outfeed.png
+Transfer done at t = 63.20 s (glass now inside the stringer)
+Screenshot: C:\Users\pc\Documents\UR5e\webots\controllers\layup_matlab\results\05_module_to_stringer.png
+Prototype cache cleanup (run finished - ready for Reset/Reload): 0 file(s) deleted, 0 left

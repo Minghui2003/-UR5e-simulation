@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="250" viewBox="0 0 1200 250">
+  <defs>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#B98AA6" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g font-family="'Arial Rounded MT Bold','Hiragino Maru Gothic ProN',Nunito,'Segoe UI',Helvetica,sans-serif">
+    <!-- stage 1 pink -->
+    <g filter="url(#soft)"><rect x="6" y="6" width="340" height="236" rx="26" fill="#FFF1F5" stroke="#F8C3D3" stroke-width="2"/></g>
+    <circle cx="48" cy="48" r="22" fill="#FFB3C9"/><text x="48" y="56" fill="#FFFFFF" font-size="20" text-anchor="middle">1</text>
+    <text x="82" y="44" fill="#C2487A" font-size="20">Hand calculation</text>
+    <text x="82" y="66" fill="#9C8AA5" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">D-H table · FK · IK · quintic timing</text>
+    <rect x="26" y="88" width="300" height="56" rx="16" fill="#FFFFFF"/>
+    <text x="42" y="110" fill="#9C8AA5" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">FK at HOME</text>
+    <text x="42" y="132" fill="#4A3F55" font-size="16">(-0.4919, -0.1333, 0.3879) m</text>
+    <text x="30" y="178" fill="#9C8AA5" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">Cycle, cell 2 (E2_medium)</text>
+    <text x="30" y="216" fill="#C2487A" font-size="32">7.45 s</text>
+
+    <!-- arrow 1 -->
+    <g fill="#F7A1BB">
+      <circle cx="366" cy="124" r="4"/><circle cx="382" cy="124" r="4"/><circle cx="398" cy="124" r="4"/>
+      <path d="M408 112 l16 12 l-16 12z"/>
+    </g>
+
+    <!-- stage 2 lavender -->
+    <g filter="url(#soft)"><rect x="430" y="6" width="340" height="236" rx="26" fill="#F5F1FF" stroke="#D6CAF6" stroke-width="2"/></g>
+    <circle cx="472" cy="48" r="22" fill="#B9A6EE"/><text x="472" y="56" fill="#FFFFFF" font-size="20" text-anchor="middle">2</text>
+    <text x="506" y="44" fill="#6A4CB8" font-size="20">MATLAB model</text>
+    <text x="506" y="66" fill="#9A90AE" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">1000 FK → IK → FK round trips</text>
+    <rect x="450" y="88" width="300" height="56" rx="16" fill="#FFFFFF"/>
+    <text x="466" y="110" fill="#9A90AE" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">FK vs hand · IK accuracy</text>
+    <text x="466" y="132" fill="#4A3F55" font-size="16">2.0e-05 · 1e-15 m</text>
+    <text x="454" y="178" fill="#9A90AE" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">Predicted cycle, mean cells 2-6</text>
+    <text x="454" y="216" fill="#6A4CB8" font-size="32">7.37 s</text>
+
+    <!-- arrow 2 -->
+    <g fill="#B9A6EE">
+      <circle cx="790" cy="124" r="4"/><circle cx="806" cy="124" r="4"/><circle cx="822" cy="124" r="4"/>
+      <path d="M832 112 l16 12 l-16 12z"/>
+    </g>
+
+    <!-- stage 3 mint -->
+    <g filter="url(#soft)"><rect x="854" y="6" width="340" height="236" rx="26" fill="#EFFBF5" stroke="#B9E9D2" stroke-width="2"/></g>
+    <circle cx="896" cy="48" r="22" fill="#7FD3AE"/><text x="896" y="56" fill="#FFFFFF" font-size="20" text-anchor="middle">3</text>
+    <text x="930" y="44" fill="#1F8A5F" font-size="20">Webots simulation</text>
+    <text x="930" y="66" fill="#8C9E96" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">same planner · measured motion</text>
+    <rect x="874" y="88" width="300" height="56" rx="16" fill="#FFFFFF"/>
+    <text x="890" y="110" fill="#8C9E96" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">Calibration at HOME</text>
+    <text x="890" y="132" fill="#4A3F55" font-size="16">pad error 0.003 mm</text>
+    <text x="878" y="178" fill="#8C9E96" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">Measured cycle, mean cells 2-6</text>
+    <text x="878" y="216" fill="#1F8A5F" font-size="32">7.52 s <tspan font-size="16" fill="#8C9E96">(+2.0 %)</tspan></text>
+  </g>
+</svg>

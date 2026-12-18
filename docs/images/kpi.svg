@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="236" viewBox="0 0 1200 236">
+  <defs>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#B98AA6" flood-opacity="0.22"/>
+    </filter>
+    <!-- tiny face used on every icon -->
+    <g id="face">
+      <ellipse cx="-7" cy="0" rx="2.6" ry="3.4" fill="#4A3F55"/>
+      <ellipse cx="7" cy="0" rx="2.6" ry="3.4" fill="#4A3F55"/>
+      <ellipse cx="-12" cy="7" rx="4" ry="2.4" fill="#FF9DB8" opacity="0.8"/>
+      <ellipse cx="12" cy="7" rx="4" ry="2.4" fill="#FF9DB8" opacity="0.8"/>
+      <path d="M-4 6 q4 4 8 0" stroke="#4A3F55" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <g font-family="'Arial Rounded MT Bold','Hiragino Maru Gothic ProN',Nunito,'Segoe UI',Helvetica,sans-serif">
+
+    <!-- card 1: cycle time (pink, stopwatch) -->
+    <g filter="url(#soft)">
+      <rect x="6" y="6" width="280" height="222" rx="24" fill="#FFF1F5" stroke="#F8C3D3" stroke-width="2"/>
+    </g>
+    <circle cx="56" cy="58" r="30" fill="#FFD3E0"/>
+    <rect x="50" y="22" width="12" height="7" rx="3" fill="#E86A98"/>
+    <circle cx="56" cy="60" r="22" fill="#FFFFFF" stroke="#E86A98" stroke-width="3"/>
+    <use href="#face" x="56" y="60"/>
+    <text x="100" y="54" fill="#C2487A" font-size="14" letter-spacing="1">CYCLE TIME</text>
+    <text x="100" y="74" fill="#9C8AA5" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">per cell, cells 2-6</text>
+    <text x="28" y="148" fill="#4A3F55" font-size="52">7.52<tspan font-size="26" fill="#9C8AA5"> s</tspan></text>
+    <text x="28" y="176" fill="#8C7D97" font-size="14" font-family="'Segoe UI',Helvetica,Arial,sans-serif">target ≤ 8.0 s · 7.98 cells/min</text>
+    <rect x="28" y="190" width="82" height="26" rx="13" fill="#C8F0DD"/>
+    <text x="69" y="208" fill="#1F8A5F" font-size="13" text-anchor="middle">PASS ✓</text>
+
+    <!-- card 2: position (mint, target) -->
+    <g filter="url(#soft)">
+      <rect x="311" y="6" width="280" height="222" rx="24" fill="#EFFBF5" stroke="#B9E9D2" stroke-width="2"/>
+    </g>
+    <circle cx="361" cy="58" r="30" fill="#C8F0DD"/>
+    <circle cx="361" cy="58" r="22" fill="#FFFFFF" stroke="#3FB68B" stroke-width="3"/>
+    <circle cx="361" cy="58" r="14" fill="none" stroke="#9FE0C3" stroke-width="2" stroke-dasharray="3 3"/>
+    <use href="#face" x="361" y="58"/>
+    <text x="405" y="54" fill="#1F8A5F" font-size="14" letter-spacing="1">POSITION ERROR</text>
+    <text x="405" y="74" fill="#8C9E96" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">max over 6 cells</text>
+    <text x="333" y="148" fill="#4A3F55" font-size="52">0.005<tspan font-size="26" fill="#8C9E96"> mm</tspan></text>
+    <text x="333" y="176" fill="#7E9189" font-size="14" font-family="'Segoe UI',Helvetica,Arial,sans-serif">target ≤ 0.5 mm · 100× margin</text>
+    <rect x="333" y="190" width="82" height="26" rx="13" fill="#C8F0DD"/>
+    <text x="374" y="208" fill="#1F8A5F" font-size="13" text-anchor="middle">PASS ✓</text>
+
+    <!-- card 3: orientation (lavender, rotate) -->
+    <g filter="url(#soft)">
+      <rect x="616" y="6" width="280" height="222" rx="24" fill="#F5F1FF" stroke="#D6CAF6" stroke-width="2"/>
+    </g>
+    <circle cx="666" cy="58" r="30" fill="#E3DAFB"/>
+    <circle cx="666" cy="58" r="22" fill="#FFFFFF" stroke="#8C6FD6" stroke-width="3"/>
+    <path d="M690 40 l6 -10 l4 12z" fill="#8C6FD6"/>
+    <use href="#face" x="666" y="58"/>
+    <text x="710" y="54" fill="#6A4CB8" font-size="14" letter-spacing="1">ANGLE ERROR</text>
+    <text x="710" y="74" fill="#9A90AE" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">every cell turned 90°</text>
+    <text x="638" y="148" fill="#4A3F55" font-size="52">0.000<tspan font-size="26" fill="#9A90AE">°</tspan></text>
+    <text x="638" y="176" fill="#8E84A2" font-size="14" font-family="'Segoe UI',Helvetica,Arial,sans-serif">target ≤ 0.5°</text>
+    <rect x="638" y="190" width="82" height="26" rx="13" fill="#C8F0DD"/>
+    <text x="679" y="208" fill="#1F8A5F" font-size="13" text-anchor="middle">PASS ✓</text>
+
+    <!-- card 4: collisions (sky, shield) -->
+    <g filter="url(#soft)">
+      <rect x="921" y="6" width="273" height="222" rx="24" fill="#EEF7FF" stroke="#BEDDF5" stroke-width="2"/>
+    </g>
+    <circle cx="971" cy="58" r="30" fill="#CFE7FA"/>
+    <path d="M971 34 l20 8 v14 c0 14 -10 22 -20 26 c-10 -4 -20 -12 -20 -26 v-14z" fill="#FFFFFF" stroke="#3D8BC9" stroke-width="3" stroke-linejoin="round"/>
+    <use href="#face" x="971" y="58"/>
+    <text x="1015" y="54" fill="#2F75B0" font-size="14" letter-spacing="1">COLLISIONS</text>
+    <text x="1015" y="74" fill="#8A9CAC" font-size="13" font-family="'Segoe UI',Helvetica,Arial,sans-serif">all 4 experiments</text>
+    <text x="943" y="148" fill="#4A3F55" font-size="52">0</text>
+    <text x="943" y="176" fill="#7F92A3" font-size="14" font-family="'Segoe UI',Helvetica,Arial,sans-serif">target 0 · whole run monitored</text>
+    <rect x="943" y="190" width="82" height="26" rx="13" fill="#C8F0DD"/>
+    <text x="984" y="208" fill="#1F8A5F" font-size="13" text-anchor="middle">PASS ✓</text>
+  </g>
+</svg>

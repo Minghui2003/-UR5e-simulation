@@ -1,0 +1,12 @@
+E2_medium
+
+Choose the experiment for the next Webots run: put ONE of these names on the first line,
+save, then reload the world in Webots.
+  E1_baseline   slow reference speeds 1.5 rad/s, 0.10 m/s
+  E2_medium     2.5 rad/s, 0.20 m/s (default)
+  E2_fast       3.0 rad/s, 0.25 m/s
+  E3_twist0     incoming twist 0 deg
+  E3_twist20    incoming twist +-20 deg
+  E3_twist30    incoming twist +-30 deg
+  E4a_gap3      3 mm gap between cells
+  E4b_glassX50  glass moved 50 mm in +x
