@@ -32,7 +32,7 @@ kinematics**, so the equations in the report are the code that moves the robot.
 
 <p align="center">
   <a href="docs/media/station3_film.mp4"><img src="docs/media/station3_film.gif" alt="Full simulation, multi-angle" width="100%"></a>
-  <br><sub>Full layup, ten camera angles, recorded in Webots (time-lapse). <b>Click for the HD video</b> (<code>docs/media/station3_film.mp4</code>).</sub>
+  <br><sub>Full layup, nine camera angles, recorded in Webots (24 s time-lapse of the 63 s run). <b>Click for the HD video</b> (<code>docs/media/station3_film.mp4</code>, 1280 × 720).</sub>
 </p>
 
 ---
@@ -72,15 +72,19 @@ flowchart LR
 </tr>
 <tr>
 <td><img src="docs/media/still_s04_swing.jpg"><br><sub><b>Swing.</b> A joint-space move turns the cell 90° minus its twist on the way.</sub></td>
-<td><img src="docs/media/still_s11_top_six.jpg"><br><sub><b>Finished module.</b> 2 × 3 cells, 2 mm gaps, every orientation mark aligned.</sub></td>
+<td><img src="docs/media/still_finished_top.jpg"><br><sub><b>Finished module.</b> 2 × 3 cells, 2 mm gaps, every orientation mark aligned (laptop run).</sub></td>
 </tr>
 <tr>
-<td><img src="docs/media/still_s06_operator_hmi.jpg"><br><sub><b>Operator.</b> She works at the HMI, outside the taped cobot zone.</sub></td>
+<td><img src="docs/media/still_s08_front_medium.jpg"><br><sub><b>From the walkway.</b> Conveyor, robot and layup table inside the taped cobot zone.</sub></td>
 <td><img src="docs/media/still_s12_module_rollers.jpg"><br><sub><b>Next station.</b> The glass rolls over the outfeed into the stringer.</sub></td>
 </tr>
 <tr>
 <td><img src="docs/media/still_s10_line_from_tester.jpg"><br><sub><b>The line</b>, seen from the tester end.</sub></td>
 <td><img src="docs/media/still_s13_back_view.jpg"><br><sub><b>Behind the line:</b> staging, forklift aisle, hall.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/still_s07_top_three.jpg"><br><sub><b>Mid-layup from above:</b> the arm reaching for the third position.</sub></td>
+<td><img src="docs/media/still_s11_top_six.jpg"><br><sub><b>Last cell placed:</b> the arm leaves the glass on its way HOME.</sub></td>
 </tr>
 </table>
 
