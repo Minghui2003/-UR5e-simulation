@@ -1,290 +1,272 @@
-# 6-DOF UR5e Robot Simulation for Solar Cell Layup in a PV Module Assembly Line
+<p align="center">
+  <img src="docs/media/hero.jpg" alt="UR5e solar cell layup: Station 3" width="100%">
+</p>
 
-KKMM4843 Manufacturing Automation, Group 1 (UKM). A Universal Robots **UR5e** cobot lays
-half-cut solar cells (182 x 91 mm), fed out of a cell tester along a conveyor, onto the module
-glass in a **2 x 3 grid** (6 cells) with 2 mm gaps, turning every cell 90 deg, at **medium speed**
-(2.5 rad/s joints, 0.20 m/s straight moves, about 7.5 s per cell). The finished glass then rolls
-over the outfeed rollers into the stringer. The station runs in **Webots R2025a**
-and is controlled by **MATLAB** using our own D-H forward and inverse kinematics, so the maths
-in the report is the code that drives the robot.
+<p align="center">
+  <img src="https://img.shields.io/badge/robot-UR5e%206--DOF%20cobot-111114?style=flat-square">
+  <img src="https://img.shields.io/badge/simulator-Webots%20R2025a-111114?style=flat-square">
+  <img src="https://img.shields.io/badge/controller-MATLAB%20R2026-111114?style=flat-square">
+  <img src="https://img.shields.io/badge/cycle-7.52%20s%20%2F%20cell-FF5D7A?style=flat-square">
+  <img src="https://img.shields.io/badge/collisions-0-FF5D7A?style=flat-square">
+  <img src="https://img.shields.io/badge/placement%20error-0.005%20mm-FF5D7A?style=flat-square">
+</p>
 
-![Station 3 overview](docs/images/06_overview.png)
+<h3 align="center">6-DOF UR5e Robot Simulation for Solar Cell Layup in a PV Module Assembly Line</h3>
+<p align="center">KKMM4843 Manufacturing Automation &nbsp;·&nbsp; Group 1 &nbsp;·&nbsp; Universiti Kebangsaan Malaysia</p>
 
-![Station 3 in Webots](docs/images/02_half_layup.png)
+---
 
-![Finished glass going to the stringer](docs/images/05a_module_on_outfeed.png)
+A Universal Robots **UR5e** picks half-cut solar cells (182 × 91 mm) off a conveyor, turns each
+one 90°, and lays a **2 × 3 module** on the glass with 2 mm gaps. The finished glass then rolls on
+to the stringer. It runs in **Webots R2025a** and is driven by **MATLAB** using **our own D-H
+kinematics**, so the equations in the report are the code that moves the robot.
 
-## What is in this repository
+## At a glance
 
-```
-matlab/                     kinematics, planning, analysis (MATLAB R2026b, also runs in GNU Octave)
-  ur5e_params.m             THE station table: every number (D-H, layout, speeds, experiments)
-  dh_A.m  ur5e_fk.m         one D-H link matrix; forward kinematics (base -> suction pad)
-  ur5e_ik.m                 general analytical IK, all 8 solutions
-  ur5e_ik_down.m            simplified IK when the pad points straight down (used to run)
-  webots_proto_fk.m         FK built from the Webots UR5e PROTO file itself (to verify D-H)
-  layup_waypoints.m  place_positions.m  tcp_down.m   the 6 poses of a cycle, the cell targets
-  plan_cycle.m  seg_eval.m  quintic_s.m              motion plan shared by MATLAB and Webots
-  predict_layup.m           cycle-time model (robot + conveyor)
-  main_01_fk_verification.m D-H table, FK checks, D-H vs Webots PROTO, base-yaw offset
-  check_kinematics.m        FK -> IK -> FK round trips (1000 random poses + layup poses)
-  main_02_ik_waypoints.m    IK for all cells, the 8 IK branches, waypoint CSV
-  main_03_trajectory.m      quintic trajectory, speed check, predicted cycle time
-  main_04_results.m         analyses a Webots results.csv
-  build_world.m             writes the Webots world from ur5e_params.m
-  export_station_table.m    writes docs/station_table.md from ur5e_params.m
-webots/
-  worlds/solar_cell_layup.wbt                the workcell (generated, do not edit by hand)
-  assets/                                    local copy of every Webots model/texture used:
-                                             the world opens with NO internet connection
-  controllers/layup_matlab/layup_matlab.m    the MATLAB controller Webots starts
-  controllers/layup_matlab/run_layup.m       robot program + conveyor "PLC" + logging
-  controllers/layup_matlab/experiment.txt    which experiment the next run uses
-  controllers/layup_matlab/results/          written by each run (results.txt, .csv, screenshots)
-docs/station_table.md       station table for the report (generated)
-docs/LOCAL_CLAUDE_CODE_PROMPT.md   prompt for Claude Code on your laptop
-calculations/               pre-simulation calculations + post-simulation results per experiment
-tools/vendor_webots_assets.py   re-creates webots/assets/projects (only for new Webots models)
-tools/make_cad_and_signs.py     makes our CAD meshes (T-slot profile, housings) and sign images
-                                into webots/assets/custom (replace any OBJ by a Fusion 360 export)
-tools/check_webots_matlab.m     checks the MATLAB <-> Webots link on a new PC
-tests/run_all_checks.m      offline checks (no Webots needed)
-tests/webots_bridge/        test-only bridge used in the cloud (Octave + Linux Webots)
+| | | | |
+|:---:|:---:|:---:|:---:|
+| **7.52 s**<br><sub>per cell (target ≤ 8 s)</sub> | **0.005 mm**<br><sub>max placement error (target ≤ 0.5 mm)</sub> | **0.11°**<br><sub>Webots vs MATLAB joint difference</sub> | **0**<br><sub>collisions, start-up included</sub> |
+| **6 / 6**<br><sub>cells placed, every experiment</sub> | **±30°**<br><sub>incoming twist corrected</sub> | **8**<br><sub>experiments, all reproducible (seed 1)</sub> | **0 MB**<br><sub>downloads: opens offline</sub> |
+
+## The film
+
+<p align="center">
+  <a href="docs/media/station3_film.mp4"><img src="docs/media/station3_film.gif" alt="Full simulation, multi-angle" width="100%"></a>
+  <br><sub>Full layup, ten camera angles, recorded in Webots (time-lapse). <b>Click for the HD video</b> (<code>docs/media/station3_film.mp4</code>).</sub>
+</p>
+
+---
+
+## 01 · The station
+
+Station 3 of a PV module line. Cells flow from left to right, and the cobot works without a fence.
+
+```mermaid
+flowchart LR
+  T["Cell tester<br/>& sorter"] -->|"belt 0.35 m/s"| PE(["Photo-eye<br/>READY"])
+  PE --> R{{"UR5e + vacuum pad<br/>pick, turn 90°, place"}}
+  R -->|"6 cells, 2 x 3"| G["Layup table<br/>module glass"]
+  G -->|"transfer belts"| O["Outfeed rollers"] --> S["Stringer"]
+  R -. "PICKED: feed next cell" .-> T
 ```
 
-## 1. Install (Windows, once)
+<p align="center"><img src="docs/media/still_s09_overview.jpg" width="100%" alt="Station overview"></p>
 
-1. **MATLAB R2026b** (UKM licence). No toolbox is required. If the Robotics System Toolbox is
-   installed, `main_01` also compares with MathWorks' own `loadrobot('universalUR5e')`.
-   **Required on every new PC: the free MinGW-w64 compiler add-on.** Webots connects to MATLAB
-   through a C library that MATLAB must compile once. In MATLAB: Home, Add-Ons, Get Add-Ons,
-   search "MinGW", install "MATLAB Support for MinGW-w64 C/C++/Fortran Compiler". Check with
-   `mex -setup C` (it must name MinGW64). Without it Webots shows
-   `Error using loadlibrary: Supported compiler not detected` and the robot does not move.
-   **Several MATLAB versions on one PC?** Webots starts the one named in Webots, Tools,
-   Preferences, General, "MATLAB command" (if empty, usually the newest). The add-on is per
-   version: install it in that version, or set "MATLAB command" to the version that has it,
-   e.g. `C:\Program Files\MATLAB\R2026a\bin\matlab.exe`. The Webots console line
-   `Starting controller: "...\R20xxx\bin\matlab.exe"` shows which one it uses.
-   **Optional link test** (a real Webots run is the definitive test): in MATLAB, `cd tools; check_webots_matlab`. It selects MinGW if it is
-   installed but not selected, clears stale files and runs Webots' own launcher test; it must end
-   with `PASS`.
-2. **Webots R2025a** from cyberbotics.com. Webots finds MATLAB on its own when a controller is a
-   `.m` file. (If it does not: Webots, Tools, Preferences, General, "MATLAB command" = the full path
-   of `matlab.exe`.)
-3. Get this repository (branch `claude/cool-mayer-e8qr1z`) into
-   `C:\Users\irfan\OneDrive\Document\MATLAB\UR5e`.
+| Zone | What is there |
+|---|---|
+| **Line** | Cell tester & sorter → infeed conveyor with photo-eye → UR5e on its pedestal → layup table with transfer belts → outfeed rollers → stringer |
+| **Front** | Green walkway, the operator at the HMI with an E-stop, shift board, control cabinet with UR control box, teach pendant and stack light |
+| **Behind** | Material staging (glass-sheet cart, cell crates), forklift aisle, pallet stacks |
+| **Safety** | Two safety laser area scanners, hazard tape around the cobot zone, E-stops on the HMI and conveyor, ISO 7010-style signs and floor stencils |
 
-## 2. Check the maths in MATLAB (2 minutes)
+## 02 · Gallery: from close-up to the whole line
 
-In MATLAB's Current Folder go to the repository, then:
+<table>
+<tr>
+<td width="50%"><img src="docs/media/still_s01_macro_pick.jpg"><br><sub><b>Pick.</b> The suction pad lands on the cell's top face, 1 mm above its centre.</sub></td>
+<td width="50%"><img src="docs/media/still_s02_photo_eye.jpg"><br><sub><b>Photo-eye.</b> The cell breaks the red beam; the belt stops and signals READY.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/still_s03_tester_outlet.jpg"><br><sub><b>Where cells come from.</b> Each cell leaves the tester through its outlet slot.</sub></td>
+<td><img src="docs/media/still_s05_place_close.jpg"><br><sub><b>Place.</b> Straight down at 0.20 m/s with a quintic profile: zero speed at contact.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/still_s04_swing.jpg"><br><sub><b>Swing.</b> A joint-space move turns the cell 90° minus its twist on the way.</sub></td>
+<td><img src="docs/media/still_s11_top_six.jpg"><br><sub><b>Finished module.</b> 2 × 3 cells, 2 mm gaps, every orientation mark aligned.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/still_s06_operator_hmi.jpg"><br><sub><b>Operator.</b> She works at the HMI, outside the taped cobot zone.</sub></td>
+<td><img src="docs/media/still_s12_module_rollers.jpg"><br><sub><b>Next station.</b> The glass rolls over the outfeed into the stringer.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/media/still_s10_line_from_tester.jpg"><br><sub><b>The line</b>, seen from the tester end.</sub></td>
+<td><img src="docs/media/still_s13_back_view.jpg"><br><sub><b>Behind the line:</b> staging, forklift aisle, hall.</sub></td>
+</tr>
+</table>
 
-```matlab
-cd tests; run_all_checks      % every line must say PASS
-cd ../matlab
-main_01_fk_verification       % D-H tables, FK at HOME = (-0.4919, -0.1333, 0.3879) m, base yaw
-check_kinematics              % FK -> IK -> FK round trips
-main_02_ik_waypoints          % IK for every waypoint of every cell, the 8 IK branches figure
-main_03_trajectory            % trajectory figures, predicted cycle time 13.0 s / 7.4 s / 7.0 s
+## 03 · How it moves
+
+Each cell takes **8 motions**. Joint moves and straight moves both follow a **quintic** profile, so
+speed and acceleration are zero at both ends. MATLAB (`plan_cycle.m`) plans the cycle, and Webots
+runs the same plan, so the predicted and measured times can be compared directly.
+
+<p align="center"><img src="docs/media/chart_cycle_timeline.png" width="100%"></p>
+
+<table>
+<tr>
+<td width="48%"><img src="docs/media/chart_tcp_path.png"></td>
+<td width="52%"><img src="docs/media/chart_joints.png"><br><br>
+<sub>The joint chart shows the controller's choices: <b>q5 stays at −90°</b> (pad always down, so
+the wrist singularity at q5 = 0 cannot happen), <b>q1</b> swings between the belt (~114°) and the
+glass (~200°), and <b>q6</b> turns each cell by 90° minus its incoming twist.</sub></td>
+</tr>
+</table>
+
+```mermaid
+sequenceDiagram
+  participant PLC as Conveyor PLC
+  participant R as UR5e program (MATLAB)
+  participant W as Webots
+  PLC->>W: move cell along belt
+  W-->>PLC: front edge breaks photo-eye
+  PLC->>R: READY n
+  R->>R: read cell pose, plan_cycle (IK for 6 waypoints)
+  R->>W: pre-pick, pick, vacuum ON
+  R->>PLC: PICKED n (lift starts)
+  PLC->>W: feed cell n+1 while the robot places
+  R->>W: lift, swing + turn, place, vacuum OFF, retract
+  R->>R: log cycle, error, FK vs measured, collisions
 ```
 
-Figures and CSV files go to `matlab/out/`.
+## 04 · The maths
 
-## 3. Run the simulation
+**D-H model**, standard convention, A<sub>i</sub> = Rz(θ<sub>i</sub>) · Tz(d<sub>i</sub>) · Tx(a<sub>i</sub>) · Rx(α<sub>i</sub>), tool = Tz(0.100 m):
 
-**One click:** double-click `run_simulation.bat` in the project folder. It updates the project,
-clears MATLAB's cached Webots files (they break Reset), checks that no other Webots is open, opens
-the world and starts it running. Or do it by hand:
+| i | d (m) | a (m) | α | Joint |
+|:-:|---:|---:|---:|---|
+| 1 | 0.1625 | 0 | 90° | shoulder pan |
+| 2 | 0 | −0.425 | 0 | shoulder lift |
+| 3 | 0 | −0.3922 | 0 | elbow |
+| 4 | 0.1333 | 0 | 90° | wrist 1 |
+| 5 | 0.0997 | 0 | −90° | wrist 2 |
+| 6 | 0.0996 | 0 | 0 | wrist 3 (flange) |
 
-1. Close any other Webots window first (two Webots at once give "port 1234 is already in use").
-   Webots: **File, Open World**, choose `webots/worlds/solar_cell_layup.wbt`. Every model and
-   texture is in `webots/assets`, so nothing is downloaded and no internet is needed.
-2. Press **Run**. Webots starts MATLAB by itself and runs `layup_matlab.m`. Keep the Webots window
-   visible: the screenshots are taken from the 3D view.
-3. Watch: MATLAB needs 10-30 s to start; then the arm goes HOME and calibrates itself. A cell
-   comes out of the cell tester's outlet slot, rides the belt, breaks the red photo-eye beam and
-   stops. The robot picks it from the top, turns it on the way and sets it down gently on the
-   glass. After 6 cells the transfer belts move the finished glass over the outfeed rollers into the
-   stringer. The stack light is green while working, amber while waiting for a cell, red on a fault.
-4. Read `webots/controllers/layup_matlab/results/results.txt`: one line per cell plus a summary,
-   and any error with its line number (easier than the Webots console).
-5. In MATLAB run `main_04_results` for statistics and `out/fig_results.png`.
+- **Forward kinematics:** at HOME, q = (0, −90, 90, −90, −90, 0)° gives the pad at
+  **p = (−0.4919, −0.1333, 0.3879) m**, pointing straight down (`main_01_fk_verification.m`).
+- **Inverse kinematics:** the general solver finds all **8** solutions (`ur5e_ik.m`). The robot uses
+  one fixed branch: shoulder +1, elbow up, q5 = −90° (`ur5e_ik_down.m`). FK(IK) agrees to 10⁻¹⁴ m
+  over 1000 random poses (`check_kinematics.m`).
+- **Checked against Webots itself:** the arm was rebuilt from the Webots `UR5e.proto` joint data
+  (`webots_proto_fk.m`). Three findings:
+  - The base frame is turned **180°** from the D-H frame.
+  - The tool axis is the toolSlot's **+y** axis.
+  - Webots rounds the link lengths to 1 mm. The controller uses these as-built lengths, which
+    match the simulated robot to 0.0004 mm, like a real robot's factory calibration.
+- Hand working, step by step: `calculations/SUMMARY_team_step_by_step.md`.
 
-### Experiments (manual 9.1)
+## 05 · Results
 
-Put one name on the first line of `webots/controllers/layup_matlab/experiment.txt`, save,
-**reload the world**, press Run. Copy the `results` folder after each run (for example to
-`calculations/2_post_simulation/E2_fast/`) because the next run overwrites it.
+Every experiment ran in real Webots R2025a, 6 cells each, seed 1. The laptop MATLAB runs give the same numbers.
+
+<p align="center"><img src="docs/media/chart_cycle_time.png" width="100%"></p>
+
+| Experiment | Speeds | Predicted cycle (s) | Measured cycle (s) | Cells/min | Max position error (mm) | Max angle error (°) | Collisions |
+|---|---|---:|---:|---:|---:|---:|---:|
+| E1_baseline | 1.5 rad/s, 0.10 m/s | 12.94 | 13.03 | 4.61 | 0.001 | 0.000 | 0 |
+| **E2_medium** (default) | 2.5 rad/s, 0.20 m/s | 7.37 | **7.52** | 7.98 | 0.005 | 0.000 | 0 |
+| E2_fast | 3.0 rad/s, 0.25 m/s | 7.00 | 7.18 | 8.36 | 0.007 | 0.000 | 0 |
+| E3_twist30 | medium, twist up to ±30° | 7.37 | 7.51 | 7.99 | 0.008 | 0.000 | 0 |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/chart_accuracy.png"></td>
+<td width="50%"><img src="docs/media/chart_closed_loop.png"></td>
+</tr>
+</table>
+
+**What the numbers say**
+- **Medium speed meets the 8 s takt.** E2_fast is only 0.3 s quicker because the conveyor, not the
+  robot, then sets the pace: the next cell is fed only after the robot lifts the previous one.
+- **Prediction ≈ measurement.** The 0.1–0.15 s difference is the settling wait before the vacuum
+  switches on or off.
+- **Accuracy:** the worst error is over 60× inside the 0.5 mm target. In the simulation a motor
+  holds its position perfectly once settled. A real UR5e adds ±0.03 mm repeatability, plus
+  calibration, vision and cell-handling errors.
+- **Twist and layout:** twists up to ±30° are corrected at no cost in time. A 3 mm gap or glass
+  moved 50 mm only needs a change in `ur5e_params.m`.
+
+Per-experiment data and analyses: `calculations/2_post_simulation/`. Laptop video of E3_twist30:
+`calculations/2_post_simulation/E3_twist30/E3_twist30_layup.mp4`.
+
+## 06 · Safety by design
+
+Cobots usually work without a fence, so the cell is guarded the way a real UR application is.
+Two **safety laser area scanners** cover the zone (set `showFields = true` in `build_world.m` to
+draw their fields). Around them:
+- yellow/black **hazard tape** and the stencil "ROBOT AREA – KEEP OUT";
+- **E-stops** on the HMI and on the conveyor;
+- a **stack light** (green working, amber waiting, red fault);
+- ISO 7010-style signs: cobot caution, safety glasses, no entry, ESD area, pinch point, forklift,
+  fire extinguisher, first aid.
+
+The controller also **checks the robot's contact points throughout the run**. A clean run logs
+`0 sample(s) with contact`.
+
+## 07 · Run it
+
+1. **Install once:**
+   - **MATLAB** with the free add-on *MATLAB Support for MinGW-w64 C/C++/Fortran Compiler*.
+     Install it in the MATLAB version that Webots starts. Check with `mex -setup C`.
+   - **Webots R2025a**.
+2. **Check the maths** in MATLAB: `cd tests; run_all_checks`. Every line must say PASS.
+3. **Run:**
+   - Double-click **`run_simulation.bat`**. It updates the project, clears MATLAB's cached Webots
+     files, checks that no other Webots is open, then opens the world and starts it.
+   - Or open `webots/worlds/solar_cell_layup.wbt` in Webots and press **Run**.
+4. **Read the results** in `webots/controllers/layup_matlab/results/results.txt`, then run
+   `main_04_results` in MATLAB for statistics.
+
+**Experiments:** put a name on the first line of `webots/controllers/layup_matlab/experiment.txt`,
+then reload the world and press Run.
 
 | Name | What changes |
 |---|---|
-| `E1_baseline` | the manual's slow reference speeds: 1.5 rad/s joints, 0.10 m/s straight moves |
-| `E2_medium` (**default**) / `E2_fast` | 2.5 rad/s + 0.20 m/s / 3.0 rad/s + 0.25 m/s |
-| `E3_twist0` / `E3_twist20` / `E3_twist30` | incoming twist 0 / +-20 / +-30 deg (at medium speed, like E4) |
-| `E4a_gap3` | 3 mm gap between cells |
-| `E4b_glassX50` | the glass table moved 50 mm in +x (the controller moves it in the world) |
+| `E1_baseline` | the manual's slow speeds: 1.5 rad/s, 0.10 m/s |
+| `E2_medium` (default) / `E2_fast` | 2.5 rad/s + 0.20 m/s / 3.0 rad/s + 0.25 m/s |
+| `E3_twist0` / `E3_twist20` / `E3_twist30` | incoming twist 0 / ±20 / ±30° |
+| `E4a_gap3` / `E4b_glassX50` | 3 mm gap / glass moved 50 mm in +x |
 
-## 4. How it works (plain words)
+**To change a number:** edit `matlab/ur5e_params.m`, then in MATLAB run
+`cd matlab; export_station_table; build_world`, and reload the world. Never edit the `.wbt` by
+hand, and never save it with PowerShell `Set-Content -Encoding utf8`, which adds a BOM that breaks it.
 
-**The robot model (D-H).** Each of the 6 joints is described by 4 numbers (theta, d, a, alpha).
-Multiplying the 6 link matrices gives where the suction pad is: forward kinematics (FK).
-Going the other way, from "pad here, turned this much" to 6 joint angles, is inverse kinematics
-(IK). The UR5e has up to 8 IK answers; because our pad always points straight down, we use one
-fixed branch (shoulder +1, elbow up, wrist 2 at -90 deg), which can never hit the wrist
-singularity.
+## 08 · Repository map
 
-**Checking the model against Webots (step 2 of the plan).** `webots_proto_fk.m` rebuilds the arm
-from the joint positions and axes written in the Webots `UR5e.proto` file and compares it with the
-D-H model (`main_01`). Findings:
+| Folder | Main purpose |
+|---|---|
+| `matlab/` | **The maths:** `ur5e_params.m` (every number), `ur5e_fk.m`, `ur5e_ik.m`, `ur5e_ik_down.m`, `plan_cycle.m`, `main_01`–`main_04`, `build_world.m` |
+| `webots/controllers/layup_matlab/` | **The robot program:** `run_layup.m` (sequence, motion, conveyor PLC, vacuum, logging, collision watch, transfer) |
+| `webots/worlds/`, `webots/assets/` | The world (generated) and local copies of every model and texture (opens offline) |
+| `calculations/` | Pre-simulation hand calculations and post-simulation results per experiment |
+| `docs/` | Project manual, station table, media for this page |
+| `tools/` | CAD meshes and signs, asset copier, hero and chart generators, MATLAB link check |
+| `tests/` | `run_all_checks.m` (offline) and the test-only Webots bridge / film crew used to render this page |
 
-- **Base-yaw offset: 180 deg.** The UR D-H base frame is turned 180 deg about the vertical axis from
-  the Webots UR5e frame. The world turns the robot node by 180 deg, so the D-H base frame equals
-  the world frame and every coordinate in the station table can be used directly.
-- **Tool axis:** the Webots `toolSlot` points along its **+y** axis (D-H flange = toolSlot x Rx(+90 deg)).
-- **Webots rounds the link lengths to 1 mm** (d1 0.163, d4 0.134, d5 = d6 0.100, a3 -0.392). With
-  the official UR table the pad is up to 1.5 mm off in Webots; with these "as-built" numbers it
-  matches to 0.0004 mm. The report and hand calculations use the official table; the controller
-  uses the as-built one (`ur5e_params('webots')`), like a real robot's factory calibration.
-- At run time the controller **calibrates itself at HOME**: it compares FK with the pad position
-  measured by the simulator for base yaw 0 and 180 deg and keeps the better one (must be < 2 mm).
-
-**The cycle.** For each cell: pre-pick 100 mm above, straight down, vacuum on (0.3 s), straight up
-150 mm, swing to 100 mm above the target while turning the cell by 90 deg minus its twist,
-straight down at 0.10 m/s, vacuum off, straight up. Joint moves and straight moves both use a
-quintic (5th-order) profile, so speed and acceleration are zero at the start and the end and
-the cell touches the glass at zero speed. MATLAB (`main_03`) and Webots run the **same** planner
-(`plan_cycle.m`), so predicted and measured times can be compared.
-
-**The conveyor "PLC".** The feeder logic runs inside the same MATLAB controller (one MATLAB, not
-two). A new cell appears inside the cell tester (hidden by its housing) and rides out of its
-outlet slot along the belt at 0.35 m/s; when the cell's front edge reaches the
-photo-eye beam it stops the belt and signals READY. The robot signals PICKED when it lifts the
-cell, and the PLC immediately feeds the next one while the robot places, so the conveyor
-rarely makes the robot wait.
-
-**The vacuum gripper.** Modelled by attaching the cell to the pad while the vacuum is on (the
-manual's simplification, state it in the report). The cell follows the pad position measured in
-the simulation, so placement errors include the real tracking error of the simulated motors.
-
-**What is logged** (`results/`): `results.txt` (readable log, calibration, every cell, summary,
-collisions, errors); `results.csv` (per cell: twist, cycle time, waiting time, position and angle error,
-FK vs measured pad, measured and planned joint angles at the place pose); `joint_log.csv`
-(every 5th step: commanded and measured joints, FK and measured pad position); screenshots
-`01_start.png`, `02_half_layup.png`, `03_final_layup.png`, `04_glass_top_view.png`,
-`05a_module_on_outfeed.png`, `05_module_to_stringer.png`.
-
-**The transfer to the next station** is an animation only (not part of the measured cycle): the
-supervisor moves the glass and its cells with a smooth (quintic) profile at up to 0.25 m/s
-into the stringer, as the transfer belts and rollers of a real line would.
-
-## 5. The workcell (as in a real factory)
-
-**Layout (process flow left to right).** Cell tester & sorter -> infeed conveyor with photo-eye ->
-UR5e on its pedestal inside a taped cobot zone -> layup table with transfer belts -> outfeed
-rollers -> stringer. In front of the line: the walkway (green), the operator standing on an
-anti-fatigue mat at the HMI, the shift board and the control cabinet with the UR control box,
-teach pendant and stack light. Behind the line: a marked material-staging area (glass-sheet cart,
-cell crates) and the forklift aisle with a parked forklift and pallet stacks.
-
-**The hall.** Dark epoxy floor with a light-grey process area, green walkway and yellow aisle lines
-(high contrast); walls with a dark dado band, cladding joints and high windows; steel columns with
-yellow/black guards; high-bay lamps; the line banner on the back wall. The 360 degree factory
-image stays as the background and lights the PBR materials (metal and glass reflect it).
-
-**Signs and markings** (ISO 7010 style, generated by `tools/make_cad_and_signs.py`):
-"CAUTION collaborative robot in operation", "SAFETY GLASSES must be worn", "NO ENTRY authorised
-personnel only", "ESD AREA", "CAUTION moving conveyor / pinch point" on the conveyor, "FORKLIFT
-traffic aisle", "FIRE EXTINGUISHER" and "FIRST AID" on the wall, the hanging **"STATION 3 | SOLAR
-CELL LAYUP"** board, machine name boards, the **shift board** (takt 8.0 s, cycle 7.6 s, placement
-error, days without accident), floor stencils "ROBOT AREA - KEEP OUT", "WALKWAY", "FORKLIFT AISLE",
-"OPERATOR", and the line banner "TEST > LAYUP > STRING > LAMINATE > FRAME".
-
-**Safety, as for a real UR application (no fence):** two safety laser area scanners at opposite
-corners of the zone (set `showFields = true` in `build_world.m` to draw their protective and
-warning fields for a slide), hazard tape, E-stops on the HMI and on the conveyor, stack light.
-
-**CAD models.** Frames are built from a real 40 x 40 aluminium T-slot profile and the machines,
-cabinet and HMI use rounded housings: meshes the project generates with code like a CAD sketch +
-extrude (`tools/make_cad_and_signs.py`, OBJ files in `webots/assets/custom/meshes`). Fusion 360
-was not available where this was built; to use your own model, export it from Fusion 360 as OBJ
-(units metres, Z up) with the same file name and it replaces ours. Other models (UR5e, operator,
-forklift, pallets, crates, cart, E-stops, fire extinguisher) and textures (brushed aluminium,
-rubber belt, glossy paint, chequer plate, solar cell) come from Webots R2025a (`webots/assets/projects`).
-
-No object has a camera (cameras draw black overlay boxes). Licences of the Webots models stay as
-in the originals (Cyberbotics "use with Webots", Apache 2.0, FireExtinguisher CC BY-NC 4.0).
-
-**Collisions.** The robot's self-collision is on, and the controller **watches for contacts all the
-time** (contact points on the robot or any of its parts, except its base standing on the
-pedestal) and reports them in results.txt; a clean run says `0 sample(s) with contact`. A
-finding from testing: in its all-zero start pose (before the controller takes over) the
-stretched arm reaches 0.85 m, and the tester machine first stood within that reach; the wrist
-touched it and the arm twitched at start-up. The machine now stands outside the reach.
-Every object near the robot must stay more than about 1.05 m from the base axis or below the
-belt height.
-
-## 6. Results
-
-All results are in `calculations/2_post_simulation/` (one folder per experiment with results.csv, results.txt,
-screenshots and `analysis.md`) and summarised in `calculations/2_post_simulation/summary.md`. The calculations made
-before the simulation (D-H, FK, IK, waypoints, predicted cycle time) are in `calculations/1_pre_simulation/`.
-
-Laptop runs (MATLAB + Webots R2025a, seed 1):
-
-| Experiment | Speeds | Predicted cycle (s) | Measured cycle, cells 2-6 (s) | Cells/min | Max position error (mm) | Max angle error (deg) | Collisions |
-|---|---|---|---|---|---|---|---|
-| E1_baseline | 1.5 rad/s, 0.10 m/s | 12.94 | 13.03 | 4.61 | 0.001 | 0.000 | 0 |
-| E2_medium (default) | 2.5 rad/s, 0.20 m/s | 7.37 | 7.52 | 7.98 | 0.005 | 0.000 | 0 |
-| E2_fast | 3.0 rad/s, 0.25 m/s | 7.00 | 7.18 | 8.36 | 0.007 | 0.000 | 0 |
-| E3_twist30 | 2.5 rad/s, 0.20 m/s, twist up to +-30 deg | 7.37 | 7.51 | 7.99 | 0.008 | 0.000 | 0 |
-
-Video of E3_twist30: `calculations/2_post_simulation/E3_twist30/E3_twist30_layup.mp4`.
-
-## 7. Changing a number
-
-Edit `matlab/ur5e_params.m`, then in MATLAB:
-
-```matlab
-cd matlab; export_station_table; build_world
-```
-
-and reload the world in Webots. Never edit the `.wbt` file by hand. If you must, do not save it
-with PowerShell `Set-Content -Encoding utf8`: that adds a BOM, which breaks `.wbt` files.
-
-## 8. Troubleshooting
+<details>
+<summary><b>Troubleshooting</b></summary>
 
 | Problem | Fix |
 |---|---|
-| `Error using loadlibrary: Supported compiler not detected` | The MATLAB that **Webots** starts (see `Starting controller: "...\R20xxx\..."` in the console) has no compiler. Install the MinGW-w64 add-on in that version, or point Webots (Tools, Preferences, General, MATLAB command) to the version that has it. Then `cd tools; check_webots_matlab` in that version. |
-| `Port 1234 is already in use` | Another Webots is running. Close all Webots windows (PowerShell: `Stop-Process -Name webots-bin, webotsw`), open one. |
-| Works once, then after **Reset/Reload**: `Could not find file protofile_matlab_....h` | Webots' launcher bug when its cached prototype file exists. The controller deletes that file at the start and right after the layup and logs `Prototype cache cleanup ...` in results.txt. If it still happens (e.g. the run was stopped early): close Webots, then in **MATLAB** `delete(fullfile(tempdir, 'protofile_matlab_*'))` (or in **PowerShell** `Remove-Item "$env:TEMP\protofile_matlab_*"`), open the world again. |
-| `Waiting ... webots_matlab_lock` | A previous MATLAB start was interrupted; it is deleted after 5 s automatically. |
-| A model or texture "Unable to find resource" | `webots/assets` is incomplete: pull the repository again, or run `python tools/vendor_webots_assets.py` (needs internet once). |
-| MATLAB does not start / "Could not find file protofile_..." | The controller deletes the cached `protofile_matlab_*` in `tempdir` at every start. If Webots was reinstalled, re-apply the `str2func(protofile)` patch to Webots' `lib/controller/matlab/launcher.m`. |
-| results.txt says `Calibration ... FAIL` | The robot is not the UR5e, or `PAD_TCP` was moved out of the toolSlot. Regenerate the world with `build_world`. |
-| Screenshots are black | Keep the Webots window visible and not minimised while it runs (Fast mode without rendering cannot take pictures). |
-| Robot moves slowly | Use the fast-forward button; turn off shadows (View menu). |
-| Need to stop | Stop the simulation or close the Webots that was started. Do not force-close every MATLAB process. |
+| `Error using loadlibrary: Supported compiler not detected` | The MATLAB that **Webots** starts (console line `Starting controller: "...\R20xxx\..."`) has no compiler. Install the MinGW-w64 add-on in that version, or set Webots → Tools → Preferences → General → MATLAB command to the version that has it. |
+| `Port 1234 is already in use` | Another Webots is running. Close it (PowerShell: `Stop-Process -Name webots-bin, webotsw`). |
+| Works once, then after Reset: `Could not find file protofile_matlab_....h` | Close Webots, run `delete(fullfile(tempdir, 'protofile_matlab_*'))` in MATLAB, then open the world again. `run_simulation.bat` does this for you. |
+| `Permission denied` building `libController_thunk_pcwin64.dll` | The previous MATLAB was still closing. Wait 5 s, or run `delete(fullfile(tempdir, 'libController_thunk_*'))`. |
+| A model or texture "Unable to find resource" | `webots/assets` is incomplete. Pull again, or run `python tools/vendor_webots_assets.py` once. |
+| results.txt says `Calibration ... FAIL` | The robot is not the UR5e, or `PAD_TCP` left the toolSlot. Run `build_world` again. |
+| Screenshots are black | Keep the Webots window visible while it runs. |
 
-## 9. Tests
+</details>
 
-- `tests/run_all_checks.m` (MATLAB or Octave): kinematics, IK branches, trajectories, that the
-  committed world equals `build_world()` and has no BOM, and that every experiment is reachable.
-- `tests/webots_bridge/` (Linux, test only): runs the real controller code in GNU Octave against a
-  real headless Webots via a small Python bridge (`run_bridge_test.sh`, `run_all_experiments.sh`).
+<details>
+<summary><b>Differences from the project manual</b></summary>
 
-## Differences from the project manual
+- The controller is **MATLAB** (the starter code used Python), and the conveyor PLC runs inside it.
+- The controller uses the **as-built** D-H lengths of the Webots model and calibrates the 180° base
+  yaw itself at HOME.
+- **6 cells (2 × 3)** instead of 12 (2 × 6). To go back, set `P.cols = 6` and `P.glassSize = [0.60 0.42]`.
+- **Medium speed is the default.** The manual's slow speeds are experiment `E1_baseline`.
+- Cells come **out of the cell tester** (the belt starts at x = −1.45 m and runs at 0.35 m/s).
+- The world sets `CFM 1e-7`. With the default, the arm sagged 0.35 mm under gravity.
 
-- The controller is **MATLAB** (the manual's starter code used Python). Kinematics, planning and
-  analysis are one code base, so "MATLAB derives, Webots executes, MATLAB compares" is literal.
-- The conveyor PLC runs inside the robot controller (one MATLAB process instead of two).
-- The controller uses the **as-built** D-H numbers of the Webots model (see section 4) and
-  calibrates the base yaw automatically.
-- The world sets `CFM 1e-7`: with Webots' default the arm sagged 0.35 mm under gravity.
-- **6 cells in a 2 x 3 grid** instead of 12 in 2 x 6 (group decision, shorter demo). To go back
-  to the manual's grid set `P.cols = 6` and `P.glassSize = [0.60 0.42]` in `ur5e_params.m`, then
-  `build_world` (the kinematics checks cover both; the manual's Table 5.5 values are for 2 x 6).
-- **Medium speed is the default** (E2_medium, about 7.5 s per cell, meets the 8 s target); the
-  manual's slow baseline is experiment `E1_baseline`.
-- Cells come **out of the cell tester** (belt from x = -1.45 m, 0.35 m/s) instead of appearing at
-  x = -0.40 m; the pick zone, photo-eye and glass position are unchanged.
+</details>
+
+## Limits and future work
+
+- The vacuum is modelled by attaching the cell to the pad. Cells are rigid and 2 mm thick. There is
+  no vision noise, and the robot handles single cells rather than whole strings.
+- **Next steps:** Webots' VacuumGripper with real contact, ROS 2 (`webots_ros2`) to drive a real UR5e,
+  and a multi-cup string gripper to raise throughput.
+
+<sub>Media on this page are renders of this repository's own Webots world, made with
+`tests/webots_bridge/film_crew.py`, `tools/make_hero.py` and `tools/make_charts.py`. The 3D models of
+the UR5e and the factory props are Webots R2025a assets under their original licences.</sub>
