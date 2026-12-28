@@ -48,37 +48,28 @@ im = Image.new('RGBA', (W, H), OUTER + (255,))
 rrect(im, (36, 36, W - 36, H - 36), 64, CARD + (255,), shadow=30)
 dr = ImageDraw.Draw(im)
 
-# nav
-dr.rounded_rectangle((100, 92, 160, 152), 18, fill=PINK)
-dr.ellipse((116, 108, 144, 136), outline=WHITE, width=5)
-dr.line((130, 98, 130, 104), fill=WHITE, width=4)
-dr.text((180, 101), 'Station 3', font=font('b', 38), fill=INK)
-for i, t in enumerate(['Kinematics', 'Simulation', 'Results', 'Run it']):
-    dr.text((760 + i * 210, 108), t, font=font('m', 28), fill=INK)
-pill = (1730, 88, 2300, 156)
-dr.rounded_rectangle(pill, 34, fill=WHITE)
-dr.text((1764, 107), 'Webots R2025a  \u00b7  MATLAB', font=font('m', 28), fill=INK)
-dr.ellipse((2232, 94, 2290, 152), fill=INK)
-dr.polygon([(2252, 108), (2276, 123), (2252, 138)], fill=WHITE)
+# eyebrow label (plain text, not a menu)
+dr.ellipse((100, 132, 120, 152), fill=PINK)
+dr.text((136, 124), 'UR5e  \u00b7  Webots R2025a  \u00b7  MATLAB', font=font('m', 30), fill=MUTED)
 
 # headline (left column)
-dr.text((100, 215), 'Precision solar', font=font('s', 112), fill=INK)
-dr.text((100, 342), 'cell layup', font=font('s', 112), fill=INK)
+dr.text((100, 185), 'Precision solar', font=font('s', 112), fill=INK)
+dr.text((100, 312), 'cell layup', font=font('s', 112), fill=INK)
 x0 = 100 + dr.textlength('cell layup', font=font('s', 112)) + 34
-dr.ellipse((x0, 362, x0 + 92, 454), fill=WHITE, outline=(228, 228, 232), width=2)
-cx, cy = x0 + 46, 408                                      # sun icon (solar)
+dr.ellipse((x0, 332, x0 + 92, 424), fill=WHITE, outline=(228, 228, 232), width=2)
+cx, cy = x0 + 46, 378                                      # sun icon (solar)
 dr.ellipse((cx - 16, cy - 16, cx + 16, cy + 16), fill=(255, 190, 0))
 for k in range(8):
     a = k * np.pi / 4
     dr.line((cx + 23 * np.cos(a), cy + 23 * np.sin(a), cx + 32 * np.cos(a), cy + 32 * np.sin(a)), fill=(255, 190, 0), width=5)
 x1 = x0 + 64
-dr.ellipse((x1, 362, x1 + 92, 454), fill=INK)               # bolt icon (speed)
-dr.polygon([(x1 + 52, 376), (x1 + 31, 414), (x1 + 48, 414), (x1 + 39, 442), (x1 + 63, 401), (x1 + 46, 401), (x1 + 56, 376)], fill=PINK)
+dr.ellipse((x1, 332, x1 + 92, 424), fill=INK)               # bolt icon (speed)
+dr.polygon([(x1 + 52, 346), (x1 + 31, 384), (x1 + 48, 384), (x1 + 39, 412), (x1 + 63, 371), (x1 + 46, 371), (x1 + 56, 346)], fill=PINK)
 for i, line in enumerate(['A UR5e cobot lays half-cut solar cells on module', 'glass, driven by our own D-H maths in MATLAB.']):
-    dr.text((104, 488 + i * 42), line, font=font('r', 30), fill=MUTED)
+    dr.text((104, 460 + i * 42), line, font=font('r', 30), fill=MUTED)
 
 # pink panel behind the robot (right), with a giant faint model name
-panel = (860, 300, W - 100, H - 100)
+panel = (860, 100, W - 100, H - 100)
 pm = Image.new('RGBA', (W, H), (0, 0, 0, 0))
 gw, gh = panel[2] - panel[0], panel[3] - panel[1]
 gd = np.zeros((gh, gw, 4), np.uint8)
@@ -91,14 +82,14 @@ ImageDraw.Draw(mask).rounded_rectangle((0, 0, gw, gh), 64, fill=255)
 pm.paste(grad, panel[:2], mask)
 im.alpha_composite(pm)
 big = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-ImageDraw.Draw(big).text((930, 560), 'UR5e', font=font('x', 560), fill=(255, 255, 255, 64))
+ImageDraw.Draw(big).text((930, 540), 'UR5e', font=font('x', 560), fill=(255, 255, 255, 64))
 bm = Image.new('L', (W, H), 0)
 ImageDraw.Draw(bm).rounded_rectangle(panel, 64, fill=255)
 big.putalpha(Image.fromarray(np.minimum(np.asarray(big)[..., 3], np.asarray(bm))))
 im.alpha_composite(big)
 
 # robot + soft contact shadow; the arm breaks out of the panel top
-scale2 = 1010 / cut.height
+scale2 = 1060 / cut.height
 cut2 = cut.resize((int(cut.width * scale2), int(cut.height * scale2)), Image.LANCZOS)
 bx, by = 1000, H - 150 - cut2.height
 base_c = bx + int(cut2.width * 0.30)
@@ -114,21 +105,18 @@ dr.rounded_rectangle(chip, 32, fill=(255, 255, 255, 235))
 dr.text((chip[0] + 30, chip[1] + 16), 'KKMM4843  \u00b7  Group 1  \u00b7  UKM', font=font('m', 26), fill=INK)
 
 # model card (left)
-rrect(im, (100, 630, 780, 905), 40, WHITE + (255,), shadow=18)
+rrect(im, (100, 640, 780, 915), 40, WHITE + (255,), shadow=18)
 dr = ImageDraw.Draw(im)
-dr.text((140, 650), 'UR5e', font=font('s', 88), fill=INK)
-dr.text((144, 755), '6-DOF collaborative arm  \u00b7  5 kg  \u00b7  850 mm', font=font('m', 26), fill=MUTED)
+dr.text((140, 660), 'UR5e', font=font('s', 88), fill=INK)
+dr.text((144, 765), '6-DOF collaborative arm  \u00b7  5 kg  \u00b7  850 mm', font=font('m', 26), fill=MUTED)
 for i, line in enumerate(['Picks each cell from the belt, turns it 90\u00b0,', 'lays a 2 \u00d7 3 module with 2 mm gaps.']):
-    dr.text((144, 803 + i * 38), line, font=font('r', 26), fill=INK)
-dr.ellipse((680, 660, 750, 730), fill=PINK)
-dr.line((698, 695, 728, 695), fill=WHITE, width=6)
-dr.polygon([(720, 682), (736, 695), (720, 708)], fill=WHITE)
+    dr.text((144, 813 + i * 38), line, font=font('r', 26), fill=INK)
 
 # stats (2 x 2, left)
 stats = [('7.52 s', 'cycle per cell'), ('0.005 mm', 'max placement error'), ('0', 'collisions'), ('6 / 6', 'cells placed')]
 for i, (v, l) in enumerate(stats):
     x = 100 + (i % 2) * 350
-    y = 935 + (i // 2) * 160
+    y = 945 + (i // 2) * 160
     rrect(im, (x, y, x + 330, y + 145), 30, WHITE + (255,), shadow=12)
     dr = ImageDraw.Draw(im)
     dr.ellipse((x + 26, y + 26, x + 50, y + 50), fill=PINK)
