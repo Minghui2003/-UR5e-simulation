@@ -13,6 +13,46 @@ to a **UR5e** cobot in **Webots R2025a**. The robot is driven by kinematics we d
 <p align="center"><a href="docs/media/film.mp4"><img src="docs/media/film_preview.webp" alt="The full run, ten camera angles, with captions" width="100%"></a></p>
 <p align="center"><sub>The whole 63 s run in 24 s, ten camera angles, one caption per shot. Click for the HD film (<code>docs/media/film.mp4</code>).</sub></p>
 
+## Six cameras on the arm
+
+Six telephoto cameras (about a 93 mm lens each) stand around the cell and **follow the arm** through the whole run,
+so every pick, turn and place is seen from six sides at the same moment.
+
+<p align="center"><a href="docs/media/multiview.mp4"><img src="docs/media/multiview_preview.webp" alt="The whole run from six tracking telephoto cameras at once" width="100%"></a></p>
+<p align="center"><sub>The full run, all six cameras in sync. Click for the HD version (<code>docs/media/multiview.mp4</code>).</sub></p>
+
+**One cycle from each angle** (cell 3, from READY to retract):
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/media/angle_cam0.webp" alt="Front"><br><sub><b>Front.</b> The whole arm: shoulder, elbow and wrists working together.</sub></td>
+    <td width="33%"><img src="docs/media/angle_cam1.webp" alt="Behind the glass"><br><sub><b>Behind the glass.</b> The cell coming towards the camera, onto the module.</sub></td>
+    <td width="33%"><img src="docs/media/angle_cam2.webp" alt="Across the belt"><br><sub><b>Across the belt.</b> The pick seen along the conveyor.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/angle_cam3.webp" alt="High rear"><br><sub><b>High rear.</b> The base swing from the belt to the glass.</sub></td>
+    <td><img src="docs/media/angle_cam4.webp" alt="Overhead"><br><sub><b>Overhead.</b> Wrist 3 turning the cell 90° on the way.</sub></td>
+    <td><img src="docs/media/angle_cam5.webp" alt="Low front"><br><sub><b>Low front.</b> The straight-down place at table height.</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/media/moments.jpg" alt="Four moments of the task, each seen by the six cameras at the same instant" width="100%"></p>
+
+## Meet the robot
+
+<p align="center"><img src="docs/media/joint_gauges.jpg" alt="Six gauges: how much of each joint's range the task uses" width="100%"></p>
+
+| | UR5e (Universal Robots data sheet) | What this task asks of it |
+|---|---|---|
+| Joints | 6 rotating joints, each ±360° | 5 move, wrist 2 stays locked at −90° so the pad always faces down |
+| Reach | 850 mm | every target lies 0.44 to 0.70 m from the base axis |
+| Payload | 5 kg | one 6 g cell on a suction pad |
+| Joint speed | up to 180 °/s | capped at 2.5 rad/s (143 °/s); peak measured 141 °/s |
+| Tool speed | up to 1 m/s | straight moves at 0.20 m/s, the last part of each place slows to zero |
+| Repeatability | ±0.03 mm (ISO 9283) | simulated placement error 0.005 mm |
+| Weight, footprint | 20.6 kg, Ø 149 mm | stands on a 0.75 m pedestal beside the belt |
+| Safety | built-in force/torque sensing, collaborative | no fence: laser scanners, E-stops and taped zone around it |
+
 ## The run, cell by cell
 
 <p align="center"><img src="docs/media/module_report.jpg" alt="The six cells in their 2 x 3 layout, each with its cycle time, placement error and incoming twist, next to the station's report label" width="100%"></p>
@@ -157,7 +197,7 @@ What stands out:
 
 ## Inside the station
 
-<p align="center"><img src="docs/media/zoom_ladder.jpg" alt="Five shots from the suction pad to the whole hall" width="100%"></p>
+<p align="center"><img src="docs/media/station_wide.jpg" alt="The whole station: operator at the HMI, conveyor, UR5e, layup table and stringer" width="100%"></p>
 
 The line runs left to right: cell tester & sorter, infeed conveyor with photo-eye, the UR5e on its pedestal,
 the layup table with transfer belts, outfeed rollers, stringer. As on a real cobot cell there is **no fence**:
