@@ -208,7 +208,7 @@ if S.held > 0                                       % vacuum on: the cell follow
 end
 S.logStep = S.logStep + 1;
 if mod(S.logStep, 5) == 0
-    fprintf(S.jfid, '%.3f,%d,%s,%s,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.4f\n', S.t, S.plc.cell, ...
+    fprintf(S.jfid, '%.3f,%d,%s%s%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.4f\n', S.t, S.plc.cell, ...
         sprintf('%.5f,', S.qCmd), sprintf('%.5f,', S.q), Tt(1:3, 4), p, e * 1e3);
 end
 end
