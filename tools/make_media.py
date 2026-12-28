@@ -6,7 +6,8 @@ usage: python tools/make_media.py ROBOT_GREEN.png STILLS_DIR FRAMES_DIR RESULTS_
   FRAMES_DIR       film-crew video frames fNNNNN.jpg (1280 x 720, one every 0.125 s of simulation)
   RESULTS_CSV      results.csv of the filmed run (per cell)
   SEGMENTS_CSV     label,type,dur of one cycle, from plan_cycle.m
-  what             any of: banner ledger dial strip zoom film (default: all)
+  what             any of: banner ledger dial strip gauges station film multiview moments (default: all)
+  MV_DIR (env)     multi-camera output: cam0..cam5/fNNNNN.jpg and stills/<moment>_<cam>.jpg
 """
 import csv
 import os
@@ -17,7 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROBOT, STILLS, FRAMES, RESULTS, SEGMENTS, OUT = sys.argv[1:7]
-WHAT = sys.argv[7:] or ['banner', 'ledger', 'dial', 'strip', 'zoom', 'film']
+WHAT = sys.argv[7:] or ['banner', 'ledger', 'dial', 'strip', 'gauges', 'station', 'film', 'multiview', 'moments']
 os.makedirs(OUT, exist_ok=True)
 
 INK, MUTED, LINE = (17, 17, 20), (108, 111, 120), (222, 223, 228)
@@ -374,40 +375,157 @@ def strip():
     save(im, 'process_string.jpg', 92)
 
 
-ZOOM = [('s01_macro_pick', 'Pad', 'vacuum pad on a cell'), ('s02_photo_eye', 'Cell', 'photo-eye stop'),
-        ('s04_swing', 'Robot', 'UR5e on its pedestal'), ('s10_line_from_tester', 'Line', 'tester to stringer'),
-        ('s09_overview', 'Hall', 'operator, HMI, logistics')]
+GAUGES = [('J1', 'Base', 'swings belt \u2194 glass'), ('J2', 'Shoulder', 'reach out and back'), ('J3', 'Elbow', 'height of the pad'),
+          ('J4', 'Wrist 1', 'keeps the pad level'), ('J5', 'Wrist 2', 'locked: pad faces down'), ('J6', 'Wrist 3', 'turns each cell 90\u00b0')]
 
 
-def zoom():
-    """Zoom ladder: five shots from the suction pad to the hall, growing left to right."""
-    W, H = 2400, 900
+def gauges():
+    """How much of each joint the task uses: grey = the UR5e's +-360 deg range, pink = the arc used while laying."""
+    jl = os.path.join(os.path.dirname(RESULTS), 'joint_log.csv')
+    data = []
+    for i, line in enumerate(open(jl)):
+        v = line.strip().split(',')
+        if i and len(v) == 21:
+            data.append([float(x) for x in v])
+    A = np.array(data)
+    m = (A[:, 0] > 7.5) & (A[:, 0] < 53.5)
+    q = np.degrees(A[m, 8:14])
+    W, H, S = 2400, 900, 2
+    im = Image.new('RGBA', (W * S, H * S), BG + (255,))
+    d = ImageDraw.Draw(im)
+    R, r0 = 210 * S, 168 * S
+    centres = [((260 + 376 * k) * S, 560 * S) for k in range(6)]
+    R, r0 = 150 * S, 118 * S
+    for k, (cx, cy) in enumerate(centres):
+        lo, hi = q[:, k].min(), q[:, k].max()
+        d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=LINE)
+        # map -360..360 onto the full circle, 0 deg at the top
+        a0, a1 = -90 + lo / 2, -90 + hi / 2
+        if hi - lo < 1.5:
+            a0, a1 = a0 - 0.8, a1 + 0.8
+        d.pieslice((cx - R, cy - R, cx + R, cy + R), a0, a1, fill=PINK)
+        d.ellipse((cx - r0, cy - r0, cx + r0, cy + r0), fill=BG)
+        d.line((cx, cy - R - 14 * S, cx, cy - R + 6 * S), fill=INK, width=3 * S)
+        t = '%.0f\u00b0' % (hi - lo)
+        f = font('s', 64 * S)
+        d.text((cx - d.textlength(t, font=f) / 2, cy - 52 * S), t, font=f, fill=INK)
+        f2 = font('r', 24 * S)
+        t2 = 'used'
+        d.text((cx - d.textlength(t2, font=f2) / 2, cy + 22 * S), t2, font=f2, fill=MUTED)
+    im = im.resize((W, H), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    d.text((90, 70), 'Meet the robot', font=font('s', 76), fill=INK)
+    d.text((90, 160), 'How much of each joint one layup uses', font=font('s', 46), fill=PINK)
+    d.text((94, 232), 'Grey ring: the UR5e\u2019s \u00b1360\u00b0 range per joint.  Pink arc: what the six cells actually needed.',
+           font=font('r', 28), fill=MUTED)
+    for k, ((cx, cy), (j, name, sub)) in enumerate(zip(centres, GAUGES)):
+        cx, cy = cx / S, cy / S
+        lo, hi = q[:, k].min(), q[:, k].max()
+        for txt, fnt, col, dy in [('%s  %s' % (j, name), font('s', 36), INK, 200), (sub, font('r', 26), MUTED, 250),
+                                  ('%+.1f\u00b0 \u2192 %+.1f\u00b0' % (lo, hi), font('m', 26), PINK, 292)]:
+            d.text((cx - d.textlength(txt, font=fnt) / 2, cy + dy - 30), txt, font=fnt, fill=col)
+    save(im, 'joint_gauges.jpg', 93)
+
+
+# six tracking telephoto cameras (fov 0.38 rad, about a 93 mm lens on full frame); one frame every 0.128 s
+ANGLES = [('cam0', 'Front'), ('cam1', 'Behind the glass'), ('cam2', 'Across the belt'), ('cam3', 'High rear'),
+          ('cam4', 'Overhead'), ('cam5', 'Low front')]
+MV_DT = 0.128
+
+
+def mv_frames():
+    mv = os.environ['MV_DIR']
+    n = min(len(os.listdir(os.path.join(mv, c))) for c, _ in ANGLES)
+    return mv, n
+
+
+def mv_tile(img, label, w, h):
+    t = img.convert('RGB').resize((w, h), Image.LANCZOS).convert('RGBA')
+    d = ImageDraw.Draw(t)
+    f = font('m', max(16, h // 18))
+    tw = d.textlength(label, font=f)
+    pad = h // 30
+    d.rounded_rectangle((pad, pad, pad + tw + 3.2 * f.size, pad + 1.9 * f.size), f.size, fill=(255, 255, 255, 230))
+    d.ellipse((pad + 0.7 * f.size, pad + 0.65 * f.size, pad + 1.3 * f.size, pad + 1.25 * f.size), fill=PINK)
+    d.text((pad + 1.8 * f.size, pad + 0.35 * f.size), label, font=f, fill=INK)
+    return t
+
+
+def multiview():
+    """3 x 2 grid film of the whole run from the six tracking telephoto cameras, plus one loop per angle."""
+    mv, n = mv_frames()
+    seq = os.path.join(OUT, '_mv')
+    os.makedirs(seq, exist_ok=True)
+    tw, th, g = 632, 356, 12
+    W, H = 3 * tw + 4 * g, 2 * th + 3 * g + 64
+    for i in range(n):
+        im = Image.new('RGBA', (W, H), BG + (255,))
+        for k, (c, label) in enumerate(ANGLES):
+            tile = mv_tile(Image.open(os.path.join(mv, c, 'f%05d.jpg' % i)), label, tw, th)
+            paste_round(im, tile, (g + (k % 3) * (tw + g), g + (k // 3) * (th + g)), 16)
+        d = ImageDraw.Draw(im)
+        t = (i + 1) * MV_DT
+        y = H - 44
+        d.text((g + 4, y - 4), 'Six tracking telephoto cameras  \u00b7  one run, E2_medium', font=font('m', 24), fill=MUTED)
+        x0, x1 = 760, W - 200
+        d.rounded_rectangle((x0, y + 6, x1, y + 16), 5, fill=LINE)
+        d.rounded_rectangle((x0, y + 6, x0 + (x1 - x0) * i / max(n - 1, 1), y + 16), 5, fill=PINK)
+        d.text((x1 + 24, y - 4), 't = %5.1f s' % t, font=font('s', 26), fill=INK)
+        im.convert('RGB').save(os.path.join(seq, '%05d.jpg' % i), quality=92)
+    mp4, prev = os.path.join(OUT, 'multiview.mp4'), os.path.join(OUT, 'multiview_preview.webp')
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', '24', '-i', os.path.join(seq, '%05d.jpg'), '-c:v', 'libx264',
+                    '-preset', 'slow', '-crf', '21', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4], check=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', mp4, '-vf', 'fps=8,scale=960:-1:flags=lanczos',
+                    '-c:v', 'libwebp_anim', '-quality', '60', '-loop', '0', prev], check=True)
+    for f in os.listdir(seq):
+        os.remove(os.path.join(seq, f))
+    os.rmdir(seq)
+    print('wrote multiview', n, 'frames;', os.path.getsize(mp4) // 1024, 'KB mp4,', os.path.getsize(prev) // 1024, 'KB webp')
+    # one cycle (cell 3: ready at 22.9 s, placed at 29.2 s) from each angle, as a loop
+    a, b = int(22.4 / MV_DT), int(30.0 / MV_DT)
+    for c, label in ANGLES:
+        tmp = os.path.join(OUT, '_a')
+        os.makedirs(tmp, exist_ok=True)
+        for j, i in enumerate(range(a, min(b, n))):
+            mv_tile(Image.open(os.path.join(mv, c, 'f%05d.jpg' % i)), label, 640, 360).convert('RGB').save(os.path.join(tmp, '%04d.png' % j))
+        out = os.path.join(OUT, 'angle_%s.webp' % c)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', '12', '-i', os.path.join(tmp, '%04d.png'),
+                        '-c:v', 'libwebp_anim', '-quality', '66', '-loop', '0', out], check=True)
+        for f in os.listdir(tmp):
+            os.remove(os.path.join(tmp, f))
+        os.rmdir(tmp)
+        print('wrote', os.path.basename(out), os.path.getsize(out) // 1024, 'KB')
+
+
+MOMENTS = [('m1_pick', 'Pick', 'vacuum on'), ('m3_turn', 'Turn', 'wrist 3 rotates'), ('m4_place', 'Place', 'soft touchdown'),
+           ('m5_done', 'Done', 'six cells laid')]
+
+
+def moments():
+    """Contact sheet: four moments of the task (rows) seen by the six cameras at the same instant (columns)."""
+    mv = os.environ['MV_DIR']
+    tw, th, g, lw = 344, 194, 14, 230
+    W = lw + 6 * tw + 7 * g
+    H = 150 + len(MOMENTS) * (th + g) + 30
     im = Image.new('RGBA', (W, H), BG + (255,))
     d = ImageDraw.Draw(im)
-    d.text((90, 70), 'From the pad', font=font('s', 76), fill=INK)
-    d.text((90, 158), 'to the hall', font=font('s', 76), fill=PINK)
-    ws = [250, 320, 400, 500, 620]
-    gap = (W - 180 - sum(ws)) // 4
-    base = H - 150
-    x = 90
-    tops = []
-    for k, ((src, t, sub), w) in enumerate(zip(ZOOM, ws)):
-        h = round(w * 9 / 16)
-        y = base - h
-        shadow_card(im, (x, y, x + w, base), 24, CARD + (255,), blur=16, alpha=30)
-        paste_round(im, cover(still(src), w, h), (x, y), 24)
-        d = ImageDraw.Draw(im)
-        d.text((x + 2, base + 22), t, font=font('s', 36), fill=INK)
-        d.text((x + 2, base + 72), sub, font=font('r', 26), fill=MUTED)
-        tops.append((x + w / 2, y))
-        x += w + gap
-    # rising line over the frames, like a scale growing
-    for (x0, y0), (x1, y1) in zip(tops, tops[1:]):
-        d.line((x0, y0 - 34, x1, y1 - 34), fill=PINK, width=5)
-    for k, (xx, yy) in enumerate(tops):
-        d.ellipse((xx - 12, yy - 46, xx + 12, yy - 22), fill=PINK)
-    d.text((W - 90 - d.textlength('wider view \u2192', font=font('m', 28)), 100), 'wider view \u2192', font=font('m', 28), fill=PINK)
-    save(im, 'zoom_ladder.jpg', 92)
+    d.text((24, 30), 'Same instant, six angles', font=font('s', 44), fill=INK)
+    for k, (c, label) in enumerate(ANGLES):
+        x = lw + g + k * (tw + g)
+        d.text((x + 4, 104), label, font=font('m', 24), fill=MUTED)
+    for r, (key, name, sub) in enumerate(MOMENTS):
+        y = 150 + r * (th + g)
+        d.ellipse((24, y + 20, 44, y + 40), fill=PINK)
+        d.text((56, y + 10), name, font=font('s', 36), fill=INK)
+        d.text((56, y + 58), sub, font=font('r', 22), fill=MUTED)
+        for k, (c, label) in enumerate(ANGLES):
+            src = Image.open(os.path.join(mv, 'stills', '%s_%s.jpg' % (key, c))).convert('RGB')
+            paste_round(im, cover(src, tw, th), (lw + g + k * (tw + g), y), 14)
+    save(im, 'moments.jpg', 92)
+
+
+def station():
+    save(cover(still('s09_overview'), 2400, 1000, 0.5, 0.55), 'station_wide.jpg', 90)
 
 
 def frame(k):
