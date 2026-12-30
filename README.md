@@ -8,6 +8,19 @@ to a **UR5e** cobot in **Webots R2025a**. The robot is driven by kinematics we d
 > **The short version:** six cells laid in a 2 × 3 module, **7.52 s per cell** against an 8 s takt, worst placement
 > error **0.005 mm**, Webots within **0.11°** of the MATLAB plan, **zero collisions**.
 
+## The team
+
+**Group 9**, Manufacturing Automation, Universiti Kebangsaan Malaysia, Semester I 2026/2027
+
+| Name | Matric no. |
+|---|:-:|
+| **Wong Ming Hui** | A202101 |
+| Ahmad Nur Haikal bin Ahmad Malekki | A202944 |
+| Alia Nadhira binti Rosafendi | A203653 |
+| Martinez Vazquez Jorge | A223045 |
+
+**Lecturer:** Prof. Madya Ir. Dr. Rizauddin bin Ramli
+
 ## Watch it run
 
 <p align="center"><a href="docs/media/film.mp4"><img src="docs/media/film_preview.webp" alt="The full run, ten camera angles, with captions" width="100%"></a></p>
