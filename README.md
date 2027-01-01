@@ -199,14 +199,29 @@ All of it runs with `cd tests; run_all_checks`, in MATLAB or GNU Octave.
 | E1_baseline | the manual's slow speeds, 1.5 rad/s and 0.10 m/s | 12.94 s | 13.03 s | 0.001 mm | 0 |
 | **E2_medium** | **default**, 2.5 rad/s and 0.20 m/s | 7.37 s | **7.52 s** | 0.005 mm | 0 |
 | E2_fast | 3.0 rad/s and 0.25 m/s | 7.00 s | 7.18 s | 0.007 mm | 0 |
-| E3_twist30 | cells arrive twisted up to ±30° | 7.37 s | 7.51 s | 0.008 mm | 0 |
+| E3_twist30 | default speeds, cells twisted more on the belt (random, within ±30°) | 7.37 s | 7.51 s | 0.008 mm | 0 |
 
 What stands out:
 
 - **Going faster barely helps.** E2_fast saves 0.3 s, because the conveyor becomes the bottleneck: the next cell
   is only fed once the robot has lifted the last one.
-- **Twist is free.** Correcting up to ±30° costs no time, because wrist 3 turns during a move the arm makes anyway.
+- **Twist is free.** Correcting up to 27.6° costs no time, because wrist 3 turns during a move the arm makes anyway.
 - **The joints follow the plan.** At every place pose, Webots and MATLAB differ by at most 0.11°.
+
+### The cells arrive twisted on purpose
+
+Real cells never reach the robot perfectly straight, so the simulation gives every cell a random twist on the conveyor.
+The ±30° is the angle of the **cell**, not a 30° turn of the robot. Joint 6 (wrist 3) turns each cell straight before
+it is placed.
+
+| Run | Twist allowed | Cell 1 | Cell 2 | Cell 3 | Cell 4 | Cell 5 | Cell 6 | Largest |
+|---|:-:|--:|--:|--:|--:|--:|--:|--:|
+| E1_baseline, E2_medium, E2_fast | ±10° | −2.4° | +1.8° | +1.6° | +9.2° | +4.8° | +2.0° | **9.2°** |
+| E3_twist30 | ±30° | −7.3° | +5.5° | +4.8° | +27.6° | +14.4° | +5.9° | **27.6°** |
+
+Every cell in every run ends with an angle error of 0.000°. The photo-eye only detects that a cell has arrived. MATLAB
+then reads the cell's position and angle directly from Webots, which assumes perfect vision. A real station would need
+a camera for this.
 
 ## Inside the station
 
